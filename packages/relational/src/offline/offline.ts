@@ -23,10 +23,10 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
-import { getAuthCore } from '../../../auth-core/src/index.js';
-import type { RelationalDb, RelationalResponse } from '../relational.js';
+import { getAuthCore } from '../internal/runtime/auth-core/index.js';
+import { RelationalDatabaseError, type RelationalDb, type RelationalResponse } from '../relational.js';
 import type {
   RelationalCachedRow,
   RelationalOfflineMetadata,
@@ -53,7 +53,8 @@ type State = {
   recoveries: Map<string, Promise<void>>;
   recoveredMutations: Map<string, Map<string, RuntimeResponse>>;
   remote?: RemoteExecutor;
-  waiters: Set<() => void>;
+  waiters: Set<{ resolve: () => void; reject: (reason: Error) => void }>;
+  replayFailures: RelationalDatabaseError[];
   tab: TabLease;
   activeDatabase?: string;
 };
@@ -72,6 +73,37 @@ function offlineError(message: string, code: string, status = 400): Error & { co
   error.code = code;
   error.status = status;
   return error;
+}
+
+function replayFailure(error: unknown): RelationalDatabaseError {
+  if (error instanceof RelationalDatabaseError) return error;
+  return new RelationalDatabaseError(
+    error instanceof Error ? error.message : String(error),
+    Number((error as any)?.status ?? 0),
+    {
+      code: typeof (error as any)?.code === 'string' ? (error as any).code : undefined,
+      details: typeof (error as any)?.details === 'string' ? (error as any).details : undefined,
+      hint: typeof (error as any)?.hint === 'string' ? (error as any).hint : undefined,
+    },
+  );
+}
+
+function resolveWaiters(state: State): void {
+  for (const waiter of state.waiters) waiter.resolve();
+  state.waiters.clear();
+}
+
+function settleWaiters(state: State): void {
+  if ([...state.stores.values()].some(store => store.pending().length > 0)) return;
+  // Keep a replay failure until a caller actually observes it through
+  // waitForPendingWrites(); enableNetwork() may finish replay first.
+  if (state.waiters.size === 0) return;
+  const failure = state.replayFailures.shift();
+  for (const waiter of state.waiters) {
+    if (failure) waiter.reject(failure);
+    else waiter.resolve();
+  }
+  state.waiters.clear();
 }
 
 function identityFor(request: RelationalOfflineRequest): string {
@@ -123,10 +155,10 @@ class UserStore {
 
   async ready(): Promise<void> {
     if (this.loaded) return;
-    this.loaded = true;
     if (!this.persistent) {
       this.snapshot = cloneSnapshot(MEMORY.get(this.name) ?? emptySnapshot());
       this.reindex();
+      this.loaded = true;
       return;
     }
     if (typeof indexedDB === 'undefined') {
@@ -134,6 +166,7 @@ class UserStore {
     }
     this.snapshot = await this.readIndexedDb();
     this.reindex();
+    this.loaded = true;
   }
 
   /** Refreshes a shared IndexedDB view after another tab changes it. */
@@ -303,6 +336,9 @@ class UserStore {
   }
 
   async close(): Promise<void> {
+    // A failed IndexedDB open never produced a usable store. Do not retry the
+    // unavailable backend merely because the failed configuration is cleaned up.
+    if (!this.loaded) return;
     await this.persist();
   }
 
@@ -656,7 +692,7 @@ function stable(value: unknown): string {
 }
 
 function canonicalRequest(request: RelationalOfflineRequest): string {
-  return stable({ relation: request.object, projection: request.projection, qbe: request.qbe, single: request.maybeSingle });
+  return stable({ relation: request.object, projection: request.projection, qbe: request.qbe, single: request.single, maybeSingle: request.maybeSingle });
 }
 
 function valueAt(data: Record<string, unknown>, column: string, path?: string): unknown {
@@ -664,7 +700,12 @@ function valueAt(data: Record<string, unknown>, column: string, path?: string): 
     ...column.split(/->>?|\./).filter(Boolean),
     ...(path ?? '').split('.').filter(Boolean),
   ];
-  let value: any = data[segments.shift() ?? ''];
+  const first = segments.shift();
+  if (!first) return undefined;
+  // ORDS returns unquoted Oracle column names in uppercase, while SDK callers
+  // normally use their SQL spelling (for example `uuid`). Keep nested JSON
+  // paths exact, but resolve the root database column case-insensitively.
+  let value: any = data[first] ?? data[Object.keys(data).find(key => key.toUpperCase() === first.toUpperCase()) ?? ''];
   for (const segment of segments) {
     if (value == null || typeof value !== 'object') return undefined;
     value = value[segment];
@@ -757,7 +798,8 @@ function matchesRow(row: Record<string, unknown>, predicate?: Record<string, unk
     if (field === '$or') return Array.isArray(condition) && condition.some(item => matchesRow(row, item as Record<string, unknown>));
     if (field === '$not') return !matchesRow(row, condition as Record<string, unknown>);
     const pieces = field.split(/->>?|\./).filter(Boolean);
-    let value: any = row[pieces.shift()!];
+    const first = pieces.shift()!;
+    let value: any = row[first] ?? row[Object.keys(row).find(key => key.toUpperCase() === first.toUpperCase()) ?? ''];
     for (const piece of pieces) value = value && typeof value === 'object' ? value[piece] : undefined;
     return matchesPredicateValue(value, condition);
   });
@@ -788,7 +830,7 @@ function project(rows: Record<string, unknown>[], request: RelationalOfflineRequ
     }
     result = [aggregate];
   }
-  return request.maybeSingle ? (result.length === 1 ? result[0] : null) : result;
+  return (request.single || request.maybeSingle) ? (result.length === 1 ? result[0] : null) : result;
 }
 
 function applyOverlays(rows: RelationalCachedRow[], overlays: RelationalRowOverlay[]): Record<string, unknown>[] {
@@ -839,8 +881,7 @@ async function stateFor(request: RelationalOfflineRequest): Promise<{ state: Sta
   if (state.activeDatabase && state.activeDatabase !== database) {
     state.tab.release(state.activeDatabase);
     state.requests.delete(state.activeDatabase);
-    for (const resolve of state.waiters) resolve();
-    state.waiters.clear();
+    resolveWaiters(state);
   }
   state.activeDatabase = database;
   let store = state.stores.get(database);
@@ -861,10 +902,7 @@ async function stateFor(request: RelationalOfflineRequest): Promise<{ state: Sta
         if (state.networkEnabled && state.remote && latestRequest) {
           await drain(latestRequest, state, store, database, state.remote);
         }
-        if (store.pending().length === 0) {
-          for (const resolve of state.waiters) resolve();
-          state.waiters.clear();
-        }
+        settleWaiters(state);
       })().catch(() => undefined);
     });
     state.tab.onReadRequest(database, async (forwarded) => {
@@ -888,8 +926,32 @@ async function stateFor(request: RelationalOfflineRequest): Promise<{ state: Sta
   return { state, store, database };
 }
 
-function response(data: unknown, metadata: RelationalOfflineMetadata, status = 200): RuntimeResponse {
-  return { data, error: null, count: null, status, statusText: status === 200 ? 'OK' : 'Accepted', offline: metadata };
+function response(
+  data: unknown,
+  metadata: RelationalOfflineMetadata,
+  status = 200,
+  countPreference?: string,
+  exactCount?: number,
+): RuntimeResponse {
+  const count = countPreference ? (exactCount ?? (Array.isArray(data) ? data.length : data == null ? 0 : 1)) : null;
+  return { data, error: null, count, status, statusText: status === 200 ? 'OK' : 'Accepted', offline: metadata };
+}
+
+function cardinalityFailure(request: RelationalOfflineRequest, rowCount: number, metadata: RelationalOfflineMetadata): RuntimeResponse | null {
+  const invalidSingle = request.single && rowCount !== 1;
+  const invalidMaybeSingle = request.maybeSingle && rowCount > 1;
+  if (!invalidSingle && !invalidMaybeSingle) return null;
+
+  const message = invalidSingle
+    ? "JSON object requested, multiple (or no) rows returned"
+    : "JSON object requested, multiple rows returned";
+  const expected = invalidSingle ? "exactly one" : "zero or one";
+  const error = new RelationalDatabaseError(message, 406, {
+    code: "PGRST116",
+    details: `Expected ${expected} row, but the query returned ${rowCount}.`,
+  });
+  if (request.throwOnError) throw error;
+  return { data: null, error, count: null, status: 406, statusText: "Not Acceptable", offline: metadata };
 }
 
 async function executeCached(request: RelationalOfflineRequest, store: UserStore): Promise<RuntimeResponse> {
@@ -920,10 +982,19 @@ async function executeCached(request: RelationalOfflineRequest, store: UserStore
   if (request.requireComplete && !complete) {
     throw offlineError('The requested query is not completely available in the local cache', 'offline-cache-incomplete');
   }
-  return response(project(limited, request), {
+  const metadata = {
     fromCache: true,
     hasPendingWrites: store.pending().length > 0,
-  });
+  };
+  const cardinality = cardinalityFailure(request, limited.length, metadata);
+  if (cardinality) return cardinality;
+  return response(
+    project(limited, request),
+    metadata,
+    200,
+    request.countPreference,
+    request.countPreference === "exact" ? local.length : undefined,
+  );
 }
 
 function relationOptions(request: RelationalOfflineRequest, relation: string) {
@@ -1092,7 +1163,10 @@ async function drainPending(request: RelationalOfflineRequest, state: State, sto
       const result = await executeRemoteOnce(replay, remote);
       if (result.error) {
         store.reject(mutation.batchId, result.error);
-        break;
+        state.replayFailures.push(replayFailure(result.error));
+        await store.save();
+        state.tab.notify(database);
+        continue;
       }
       store.commitBatch(mutation.batchId);
       if (Array.isArray(result.data)) {
@@ -1110,7 +1184,10 @@ async function drainPending(request: RelationalOfflineRequest, state: State, sto
           if (!recovered) break;
           if (recovered.error) {
             store.reject(mutation.batchId, recovered.error);
-            break;
+            state.replayFailures.push(replayFailure(recovered.error));
+            await store.save();
+            state.tab.notify(database);
+            continue;
           }
           state.recoveredMutations.get(database)?.delete(mutation.mutationId);
           store.commitBatch(mutation.batchId);
@@ -1123,26 +1200,42 @@ async function drainPending(request: RelationalOfflineRequest, state: State, sto
           continue;
         } catch (recoveryError) {
           store.reject(mutation.batchId, recoveryError);
+          state.replayFailures.push(replayFailure(recoveryError));
           await store.save();
           state.tab.notify(database);
-          break;
+          continue;
         }
       }
       store.reject(mutation.batchId, error);
+      state.replayFailures.push(replayFailure(error));
       await store.save();
       state.tab.notify(database);
-      break;
+      continue;
     }
   }
-  if (store.pending().length === 0) {
-    for (const resolve of state.waiters) resolve();
-    state.waiters.clear();
-  }
+  settleWaiters(state);
 }
 
 function forwardableReadRequest(request: RelationalOfflineRequest): ForwardedReadRequest {
   const { app: _app, signal: _signal, ...forwarded } = request;
   return forwarded;
+}
+
+function missingUpdateFilter(request: RelationalOfflineRequest): RuntimeResponse | undefined {
+  if (request.operation !== 'update' || Object.keys(request.qbe.$query ?? {}).length > 0) return undefined;
+  const error = new RelationalDatabaseError(
+    'Update requires at least one filter',
+    400,
+    { code: 'missing-filter' },
+  );
+  if (request.throwOnError) throw error;
+  return {
+    data: null,
+    error,
+    count: null,
+    status: 400,
+    statusText: 'Bad Request',
+  };
 }
 
 /** @internal Routes a builder request through the relational-only offline layer. */
@@ -1156,6 +1249,10 @@ export async function executeOfflineRequest(request: RelationalOfflineRequest, r
   // the normal relational behavior, including direct network access when the
   // configured offline relations are locally network-disabled.
   if (!hasRelationOptions(request, request.object)) return remote(request);
+  // The server rejects unfiltered updates. Reject before cache overlays or a
+  // mutation queue can turn that invalid request into a local full-table update.
+  const invalidUpdate = missingUpdateFilter(request);
+  if (invalidUpdate) return invalidUpdate;
   if (request.cacheSource === 'cache') {
     if (request.operation === 'select') return executeCached(request, store);
     const queued = await queueWrite(request, store);
@@ -1207,6 +1304,9 @@ export async function executeOfflineRequest(request: RelationalOfflineRequest, r
   try {
     return await executeRemoteAndCache(request, state, store, database, remote);
   } catch (error) {
+    // A server error was deliberately surfaced by throwOnError(). It is not a
+    // connectivity failure and must never become an optimistic queued write.
+    if (request.throwOnError) throw error;
     const isAbort = error instanceof Error && error.name === 'AbortError';
     if (isNetworkFailure(error)) {
       const recovered = await recoverNetwork(request, state, store, database, remote);
@@ -1232,6 +1332,9 @@ export async function executeOfflineRequest(request: RelationalOfflineRequest, r
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * if (!isOfflineEnabled(client)) await enableMemoryPersistence(client, options);
  * ```
  */
@@ -1250,12 +1353,19 @@ export function isOfflineEnabledForApp(app: object): boolean {
  *
  * Relations omitted from `options.relations` continue to use normal requests.
  * Calling this again replaces the client's previous offline configuration.
+ * If the requested persistence backend cannot be opened, this rejects with
+ * offline support disabled so callers can immediately use
+ * {@link enableMemoryPersistence} as a fallback.
  *
  * Cache-only filter support includes comparisons, membership, local text and
  * array matching, bitwise checks, nested paths, logical composition, ordering,
  * limits, ranges, single-row modifiers, and basic aggregates. `containedBy`
- * and range modifiers are not supported locally. Network-only modifiers
- * (`abortSignal`, `retry`, `throwOnError`, and `setHeader`) have no local effect.
+ * and range modifiers are not supported locally. Root database-column lookup
+ * is case-insensitive to match Oracle's unquoted uppercase result columns;
+ * nested JSON paths remain case-sensitive. Network-only modifiers
+ * (`abortSignal`, `retry`, and `setHeader`) have no local effect. When a
+ * request reaches the server, `throwOnError` still throws a server rejection
+ * instead of converting it into a queued write.
  *
  * @param {RelationalDb} client - The client instance that will use offline behavior.
  * @param {RelationalOfflineOptions} options - Persistence, cache, tab-synchronization, and relation-key settings.
@@ -1263,6 +1373,9 @@ export function isOfflineEnabledForApp(app: object): boolean {
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * await enableOffline(client, {
  *   persistence: 'indexeddb',
  *   synchronizeTabs: true,
@@ -1287,6 +1400,7 @@ export async function enableOffline(client: RelationalDb, options: RelationalOff
     recoveries: new Map(),
     recoveredMutations: new Map(),
     waiters: new Set(),
+    replayFailures: [],
     tab: new TabLease(options.synchronizeTabs === true),
     remote: defaultRemoteExecutor,
   };
@@ -1300,8 +1414,20 @@ export async function enableOffline(client: RelationalDb, options: RelationalOff
     qbe: {},
     returnRows: false,
   };
-  const { store, database } = await stateFor(bootstrap);
-  if (state.remote) await drain(bootstrap, state, store, database, state.remote);
+  try {
+    const { store, database } = await stateFor(bootstrap);
+    if (state.remote) await drain(bootstrap, state, store, database, state.remote);
+  } catch (error) {
+    // Do not expose a failed persistence attempt as enabled offline support.
+    // In particular, this lets callers immediately fall back to memory storage.
+    if (OFFLINE.get(client.app) === state) {
+      OFFLINE.delete(client.app);
+      state.tab.shutdown();
+      await Promise.all([...state.stores.values()].map(store => store.close()));
+      resolveWaiters(state);
+    }
+    throw error;
+  }
 }
 
 /**
@@ -1312,6 +1438,9 @@ export async function enableOffline(client: RelationalDb, options: RelationalOff
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * await enableOffline(client, persistentLocalCache({
  *   relations: { users_1: { primaryKey: ['UUID'] } },
  *   synchronizeTabs: true,
@@ -1334,6 +1463,9 @@ export function persistentLocalCache(options: RelationalPersistentCacheOptions):
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * await enableIndexedDbPersistence(client, {
  *   relations: { users_1: { primaryKey: ['UUID'] } },
  * });
@@ -1352,6 +1484,9 @@ export function enableIndexedDbPersistence(client: RelationalDb, options: Relati
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * await enableMemoryPersistence(client, {
  *   relations: { users_1: { primaryKey: ['UUID'] } },
  * });
@@ -1370,6 +1505,9 @@ export function enableMemoryPersistence(client: RelationalDb, options: Omit<Rela
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * await clearIndexedDbPersistence(client);
  * ```
  */
@@ -1390,6 +1528,9 @@ export async function clearIndexedDbPersistence(client: RelationalDb): Promise<v
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * await disableNetwork(client);
  * await client.from('users_1').update({ AGE: 30 }).eq('UUID', 1);
  * ```
@@ -1415,6 +1556,9 @@ export async function disableNetwork(client: RelationalDb): Promise<void> {
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * await enableNetwork(client);
  * await waitForPendingWrites(client);
  * ```
@@ -1436,13 +1580,18 @@ export async function enableNetwork(client: RelationalDb): Promise<void> {
 
 /**
  * Waits until all locally queued mutations for a client have been acknowledged
- * or otherwise removed from its active offline stores.
+ * or otherwise removed from its active offline stores. If replay rejects a
+ * mutation, later queued mutations still replay, then this rejects with the
+ * first replay error.
  *
  * @param {RelationalDb} client - The client instance whose pending writes are observed.
- * @returns {Promise<void>} A promise that resolves when no pending local mutations remain.
+ * @returns {Promise<void>} A promise that resolves when no pending local mutations remain, or rejects when replay fails.
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * await enableNetwork(client);
  * await waitForPendingWrites(client);
  * ```
@@ -1451,8 +1600,12 @@ export async function waitForPendingWrites(client: RelationalDb): Promise<void> 
   const state = OFFLINE.get(client.app);
   if (!state) return;
   const pending = [...state.stores.values()].some(store => store.pending().length > 0);
-  if (!pending) return;
-  return new Promise<void>(resolve => state.waiters.add(resolve));
+  if (!pending) {
+    const failure = state.replayFailures.shift();
+    if (failure) throw failure;
+    return;
+  }
+  return new Promise<void>((resolve, reject) => state.waiters.add({ resolve, reject }));
 }
 
 /**
@@ -1466,6 +1619,9 @@ export async function waitForPendingWrites(client: RelationalDb): Promise<void> 
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * await shutdownOffline(client);
  * ```
  */
@@ -1475,5 +1631,5 @@ export async function shutdownOffline(client: RelationalDb): Promise<void> {
   OFFLINE.delete(client.app);
   state.tab.shutdown();
   await Promise.all([...state.stores.values()].map(store => store.close()));
-  for (const resolve of state.waiters) resolve();
+  resolveWaiters(state);
 }

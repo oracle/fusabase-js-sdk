@@ -185,7 +185,7 @@ export interface MemoryCacheSettings {
  *
  * @example
  * ```ts
- * import { onSnapshot, collection } from 'fusabase/oracledb';
+ * import { onSnapshot, collection } from '@fusabase/fusabase-collections/oracledb';
  *
  * const usersCollection = collection(db, 'users');
  * onSnapshot(usersCollection, (snapshot) => {

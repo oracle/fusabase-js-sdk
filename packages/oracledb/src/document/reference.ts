@@ -22,7 +22,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { DocumentData } from '../types/common.js';
 import { oracledbErrorHandler,checkOracledbApiVersion,OracledbVersion,typeStrings,Utils,argCheck,getAccessToken,getToken, snapHashcode, rearrangeBodyOfVersion2 } from '../util/utils.js';
@@ -65,7 +65,7 @@ export class DocumentReference<
   /** @internal */
   /** @internal */  _path: string[];
   /** @internal */ _serverTimestamp:any[] = [];
-  
+
 /**
  * Constructs a DocumentReference instance with the supplied configuration.
  *
@@ -75,9 +75,9 @@ export class DocumentReference<
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { DocumentReference } from "fusabase/oracledb";
- * const result = new DocumentReference(value, "example", value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const orderRef = doc(oracledb, "orders", "order-1842");
+ * void orderRef;
  * ```
  */
   constructor(
@@ -488,15 +488,16 @@ export class DocumentReference<
   }
 
 /**
- * Executes the withConverter operation for this public SDK type.
+ * Configures or runs the with converter operation.
  *
  * @param converter - The converter accepted by this operation.
  * @returns The result produced by `withConverter`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { DocumentReference } from "fusabase/oracledb";
- * const result = client.withConverter(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   withConverter<NewAppModelType, NewDbModelType extends DocumentData>(
@@ -562,9 +563,9 @@ export class DualityViewDocReference<
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { DualityViewDocReference } from "fusabase/oracledb";
- * const result = new DualityViewDocReference(value, "example", value);
- * void result;
+ * import { dualityViewDoc } from "@fusabase/fusabase-collections/oracledb";
+ * const orderRef = dualityViewDoc(ordersView, "order-1842");
+ * void orderRef;
  * ```
  */
   constructor(db: any, path: string, parent: DualityViewColReference<any, any> | null = null) {
@@ -625,15 +626,16 @@ export class DualityViewDocReference<
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param docRef - The document reference to read or modify.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { DualityViewDocReference } from "fusabase/oracledb";
- * const result = client.isEqual(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   isEqual(docRef: any): boolean {
@@ -713,9 +715,9 @@ export class DualityViewDocReference<
       try {
         doc_data = await this.get(undefined, {
            name: trans_obj.name,
-           start: trans_obj.start, 
-           end: 0, 
-           version: trans_obj.version 
+           start: trans_obj.start,
+           end: 0,
+           version: trans_obj.version
         });
         if (trans_obj.start === 1) {
           trans_obj.start = 0;
@@ -759,17 +761,18 @@ export class DualityViewDocReference<
   }
 
 /**
- * Executes the set operation for this public SDK type.
+ * Configures or runs the set operation.
  *
  * @param data_obj - The data_obj accepted by this operation.
  * @param setOptions - The setOptions accepted by this operation.
  * @param trans_obj - The trans_obj accepted by this operation.
  * @returns The result produced by `set`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { DualityViewDocReference } from "fusabase/oracledb";
- * const result = client.set({ title: "Example" }, value, value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   async set(data_obj: any, setOptions?: { merge?: boolean; mergeFields?: string[] } | null, trans_obj: any = null): Promise<void> {
@@ -815,7 +818,7 @@ export class DualityViewDocReference<
       data = parseTimestamp(data);
       data = rearrangeBodyOfVersion2(data);
     }
-    
+
 
     const access_token = await getAccessToken(this.oracledb.app);
 
@@ -849,15 +852,16 @@ export class DualityViewDocReference<
   }
 
 /**
- * Executes the withConverter operation for this public SDK type.
+ * Configures or runs the with converter operation.
  *
  * @param converter - The converter accepted by this operation.
  * @returns The result produced by `withConverter`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { DualityViewDocReference } from "fusabase/oracledb";
- * const result = client.withConverter(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   withConverter<NewAppModelType, NewDbModelType extends DocumentData>(

@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 /**
  * Internal Error Codes being used to generate AuthError
@@ -188,12 +188,6 @@ export class AuthError extends Error {
  * @param code - The code accepted by this operation.
  * @param error - The authentication or service error to inspect.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { AuthError } from "fusabase/auth";
- * const result = new AuthError(value, new Error("example"));
- * void result;
- * ```
  */
   constructor(code: ErrorCodeMessage | null, error: any) {
     super(typeof error === "string" ? error : error?.message ?? "Unknown auth error");

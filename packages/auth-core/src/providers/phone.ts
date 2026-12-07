@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { AuthError, authErrorHandler, ErrorCode, ErrorCodeMessage } from '../errors.js';
 import { MfaService } from '../mfa_service.js';
@@ -64,12 +64,6 @@ export class PhoneAuthProvider {
  *
  * @param auth - The Auth instance for this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { PhoneAuthProvider } from "fusabase/auth";
- * const result = new PhoneAuthProvider(value);
- * void result;
- * ```
  */
     constructor(private readonly auth: Auth) {
         if (!(auth instanceof Auth)) {
@@ -80,17 +74,11 @@ export class PhoneAuthProvider {
     }
 
 /**
- * Executes the verifyPhoneNumber operation for this public SDK type.
+ * Configures or runs the verify phone number operation.
  *
  * @param options - Optional settings that change this operation.
  * @param appVerifier - The appVerifier accepted by this operation.
  * @returns The result produced by `verifyPhoneNumber`, including any requested data or handle.
- * @example
- * ```ts
- * import { PhoneAuthProvider } from "fusabase/auth";
- * const result = client.verifyPhoneNumber(value, value);
- * void result;
- * ```
  */
     async verifyPhoneNumber(
         options: PhoneMultiFactorEnrollInfoOptions | PhoneMultiFactorSignInInfoOptions,
@@ -131,16 +119,16 @@ export class PhoneAuthProvider {
     }
 
 /**
- * Executes the credential operation for this public SDK type.
+ * Configures or runs the credential operation.
  *
  * @param verificationId - The verificationId accepted by this operation.
  * @param verificationCode - The verificationCode accepted by this operation.
  * @returns The result produced by `credential`, including any requested data or handle.
  * @example
  * ```ts
- * import { PhoneAuthProvider } from "fusabase/auth";
- * const result = PhoneAuthProvider.credential(value, value);
- * void result;
+ * import { PhoneAuthProvider } from "@fusabase/fusabase-collections/auth";
+ *
+ * const credential = PhoneAuthProvider.credential("verification-id", "123456");
  * ```
  */
     static credential(verificationId: string, verificationCode: string): PhoneAuthCredential {
@@ -156,16 +144,10 @@ export class PhoneMultiFactorGenerator {
     static readonly FACTOR_ID: "phone" = "phone";
 
 /**
- * Executes the assertion operation for this public SDK type.
+ * Configures or runs the assertion operation.
  *
  * @param credential - The credential to attach or convert.
  * @returns The result produced by `assertion`, including any requested data or handle.
- * @example
- * ```ts
- * import { PhoneMultiFactorGenerator } from "fusabase/auth";
- * const result = PhoneMultiFactorGenerator.assertion(value);
- * void result;
- * ```
  */
     static assertion(credential: PhoneAuthCredential): PhoneMultiFactorAssertion {
         return PhoneMultiFactorAssertion._fromCredential(credential);

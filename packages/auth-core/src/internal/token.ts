@@ -43,7 +43,7 @@ import { authErrorHandler, AuthError, ErrorCodeMessage } from '../errors.js';
  *
  * @example
  * ```ts
- * import { onIdTokenChanged, getAuth } from 'fusabase/auth';
+ * import { onIdTokenChanged, getAuth } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * const unsubscribe = onIdTokenChanged(auth, (user) => {
@@ -91,7 +91,7 @@ export function onIdTokenChanged(
  *
  * @example
  * ```ts
- * import { revokeAccessToken } from 'fusabase/auth';
+ * import { revokeAccessToken } from '@fusabase/fusabase-collections/auth';
  *
  * await revokeAccessToken(auth, appleAccessToken);
  * ```

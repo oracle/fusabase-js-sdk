@@ -43,7 +43,7 @@ import { DocumentData } from "../types/common";
  * created document.
  *
  * @example
- * import { collection, addDoc } from "fusabase/oracledb";
+ * import { collection, addDoc } from "@fusabase/fusabase-collections/oracledb";
  * 
  * interface User {
  *   name: string;
@@ -86,7 +86,7 @@ export declare function addDoc<
  * @returns A Promise resolved once the document is successfully deleted.
  *
  * @example
- * import { deleteDoc, doc } from "fusabase/oracledb";
+ * import { deleteDoc, doc } from "@fusabase/fusabase-collections/oracledb";
  *
  * async function removeUser(userId: string) {
  *   const userRef = doc(db, "users", userId);
@@ -108,7 +108,7 @@ export declare function deleteDoc<
  * @returns A Promise resolved once the data is successfully written.
  *
  * @example
- * import { setDoc, doc } from "fusabase/oracledb";
+ * import { setDoc, doc } from "@fusabase/fusabase-collections/oracledb";
  *
  * async function updateUser(userId: string) {
  *   const userRef = doc(db, "users", userId);
@@ -133,7 +133,7 @@ export declare function setDoc<
  * @returns A Promise resolved once the update succeeds.
  *
  * @example
- * import { updateDoc, doc } from "fusabase/oracledb";
+ * import { updateDoc, doc } from "@fusabase/fusabase-collections/oracledb";
  *
  * async function updateUserAge(userId: string) {
  *   const userRef = doc(db, "users", userId);
@@ -159,7 +159,7 @@ export declare function updateDoc<
  * @returns A Promise resolved once the update succeeds.
  *
  * @example
- * import { updateDoc, doc, FieldPath } from "fusabase/oracledb";
+ * import { updateDoc, doc, FieldPath } from "@fusabase/fusabase-collections/oracledb";
  *
  * async function updateUserMultipleFields(userId: string) {
  *   const userRef = doc(db, "users", userId);
@@ -185,7 +185,7 @@ export declare function updateDoc<
  * @returns A Promise resolved once the data is successfully written.
  *
  * @example
- * import { setDoc, doc } from "fusabase/oracledb";
+ * import { setDoc, doc } from "@fusabase/fusabase-collections/oracledb";
  *
  * async function createUser(userId: string) {
  *   const userRef = doc(db, "users", userId);

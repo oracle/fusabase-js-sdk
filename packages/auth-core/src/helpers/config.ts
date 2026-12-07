@@ -34,10 +34,6 @@ import { AuthError, ErrorCodeMessage } from "../errors.js";
 /**
  * Base configuration for an authentication service.
  *
- * @example
- * ```ts
- * const config = new Config();
- * ```
  */
 export class Config {
 /** Describes the public `authType` value. */
@@ -48,12 +44,6 @@ export class Config {
  *
  * @param authType - The authType accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { Config } from "fusabase/auth";
- * const result = new Config(value);
- * void result;
- * ```
  */
   constructor(authType: string) {
     this.authType = authType;
@@ -69,10 +59,6 @@ export class Config {
 /**
  * Configuration for an on-premises authentication service.
  *
- * @example
- * ```ts
- * const config = new ONPREMConfig();
- * ```
  */
 export class ONPREMConfig extends Config {
 /** Describes the public `authID` value. */
@@ -116,12 +102,6 @@ export class ONPREMConfig extends Config {
  * @param authType - The authType accepted by this operation.
  * @param projectID - The projectID accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { ONPREMConfig } from "fusabase/auth";
- * const result = new ONPREMConfig(value, value, value, value, value);
- * void result;
- * ```
  */
   constructor(domainURL: string, appID: string, authID: string, authType: string, projectID: string) {
     super(authType);
@@ -143,10 +123,6 @@ export class ONPREMConfig extends Config {
 /**
  * Configuration for an identity-domain authentication service.
  *
- * @example
- * ```ts
- * const config = new IDCSConfig();
- * ```
  */
 export class IDCSConfig extends ONPREMConfig {
 /** Describes the public `idcsDomainURL` value. */
@@ -165,12 +141,6 @@ export class IDCSConfig extends ONPREMConfig {
  * @param projectID - The projectID accepted by this operation.
  * @param idcsDomainURL - The idcsDomainURL accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { IDCSConfig } from "fusabase/auth";
- * const result = new IDCSConfig(value, value, value, value, value, value);
- * void result;
- * ```
  */
   constructor(domainURL: string, appID: string, authID: string, authType: string, projectID: string, idcsDomainURL: string) {
     super(domainURL, appID, authID, authType, projectID);

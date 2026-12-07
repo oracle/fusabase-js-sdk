@@ -23,11 +23,11 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
-import type { App } from "../../app/src/public-types.js";
-import { fusabaseFetch } from "../../app/src/fusabase-fetch.js";
-import { getAuthCore } from "../../auth-core/src/index.js";
+import type { App } from "./internal/runtime/app/public-types.js";
+import { fusabaseFetch } from "./internal/runtime/app/fusabase-fetch.js";
+import { getAuthCore } from "./internal/runtime/auth-core/index.js";
 import { RelationalAuthClient } from "./auth.js";
 import { AppTrustClient } from "./app-trust.js";
 import {
@@ -40,7 +40,12 @@ import { parseProjection, type Projection } from "./projection.js";
 import { executeOfflineRequest, isOfflineEnabledForApp, setOfflineRemoteExecutor } from "./offline/offline.js";
 import type { RelationalOfflineRequest } from "./offline/types.js";
 
-/** Strategy used when a request asks the service to calculate a row count. */
+/**
+ * Count label accepted by relational data operations. Only `"exact"` is
+ * supported. `"planned"` and `"estimated"` are accepted for API compatibility
+ * but return an unsupported-option error because ORDS exposes no planner-based
+ * count algorithms.
+ */
 export type CountPreference = "exact" | "planned" | "estimated";
 /** Data, error, status, and optional count returned by a data request. */
 export type RelationalResponse<T = unknown> = {
@@ -48,7 +53,7 @@ export type RelationalResponse<T = unknown> = {
   data: T | null;
 /** Describes the public `error` value. */
   error: RelationalDatabaseError | null;
-/** Describes the public `count` value. */
+/** Requested returned-row or affected-row count, or `null` when no count was requested. */
   count: number | null;
 /** Describes the public `status` value. */
   status: number;
@@ -122,9 +127,11 @@ export class RelationalDatabaseError extends Error {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { RelationalDatabaseError } from "fusabase/relational";
- * const result = new RelationalDatabaseError(value, 0, { title: "Example" });
- * void result;
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
+ * const { error } = await client.from("orders").select();
+ * if (error instanceof RelationalDatabaseError) console.error(error.status);
  * ```
  */
   constructor(message: string, status = 0, details?: Partial<RelationalDatabaseError>) {
@@ -153,7 +160,10 @@ export type RelationalUploadOptions = {
   contentType?: string;
 /** Describes the public `duplex` value. */
   duplex?: string;
-/** Describes the public `upsert` value. */
+/**
+ * Requests replacement when `true`. `false` is not supported because the
+ * storage service cannot guarantee that an existing object is preserved.
+ */
   upsert?: boolean;
 /** Describes the public `metadata` value. */
   metadata?: Record<string, unknown>;
@@ -328,9 +338,11 @@ export class RelationalStorageError extends Error {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { RelationalStorageError } from "fusabase/relational";
- * const result = new RelationalStorageError(value, 0, { title: "Example" });
- * void result;
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
+ * const { error } = await client.storage.from("product-images").download("catalog/chair-42.jpg");
+ * if (error instanceof RelationalStorageError) console.error(error.status);
  * ```
  */
   constructor(message: string, status = 0, details?: Partial<RelationalStorageError>) {
@@ -379,6 +391,8 @@ type RequestState = {
   overload?: string;
   onConflict?: string;
   returnRows: boolean;
+  head?: boolean;
+  single?: boolean;
   maybeSingle?: boolean;
   throwOnError?: boolean;
   signal?: AbortSignal;
@@ -386,6 +400,8 @@ type RequestState = {
   cacheSource?: "default" | "cache";
   requireComplete?: boolean;
   mutationId?: string;
+  /** Requested count strategy. Counts are calculated from the returned or affected rows. */
+  countPreference?: CountPreference;
 };
 
 /** Represents a date value serialized for relational requests. */
@@ -954,6 +970,9 @@ function assertNotAborted(signal?: AbortSignal): void {
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * const task = client.storage.from("media").createResumableUploadTask("clip.mp4", file);
  * const result = await task.start();
  * ```
@@ -977,9 +996,13 @@ export class RelationalResumableUploadTask {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { RelationalResumableUploadTask } from "fusabase/relational";
- * const result = new RelationalResumableUploadTask(value, "example", value, value);
- * void result;
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
+ * const task = client.storage
+ *   .from("product-images")
+ *   .createResumableUploadTask("exports/march-report.csv", reportBlob);
+ * void task;
  * ```
  */
   constructor(
@@ -1023,15 +1046,9 @@ export class RelationalResumableUploadTask {
   }
 
 /**
- * Executes the start operation for this public SDK type.
+ * Starts the operation.
  *
  * @returns The result produced by `start`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalResumableUploadTask } from "fusabase/relational";
- * const result = client.start();
- * void result;
- * ```
  */
   async start(): Promise<RelationalStorageResponse<RelationalResumableUploadData>> {
     if (this.stateValue === "running") {
@@ -1093,15 +1110,9 @@ export class RelationalResumableUploadTask {
   }
 
 /**
- * Executes the pause operation for this public SDK type.
+ * Pauses the operation.
  *
  * @returns The result produced by `pause`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalResumableUploadTask } from "fusabase/relational";
- * const result = client.pause();
- * void result;
- * ```
  */
   pause(): RelationalResumableUploadSession | null {
     if (this.stateValue !== "running") return this.snapshot();
@@ -1111,15 +1122,9 @@ export class RelationalResumableUploadTask {
   }
 
 /**
- * Executes the resume operation for this public SDK type.
+ * Resumes the operation.
  *
  * @returns The result produced by `resume`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalResumableUploadTask } from "fusabase/relational";
- * const result = client.resume();
- * void result;
- * ```
  */
   resume(): Promise<RelationalStorageResponse<RelationalResumableUploadData>> {
     if (this.stateValue !== "paused" && this.stateValue !== "error" && this.stateValue !== "idle") {
@@ -1132,15 +1137,9 @@ export class RelationalResumableUploadTask {
   }
 
 /**
- * Executes the abort operation for this public SDK type.
+ * Cancels the operation.
  *
  * @returns The result produced by `abort`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalResumableUploadTask } from "fusabase/relational";
- * const result = client.abort();
- * void result;
- * ```
  */
   async abort(): Promise<RelationalStorageResponse<{ path: string; uploadId: string }>> {
     this.setState("aborted");
@@ -1155,15 +1154,9 @@ export class RelationalResumableUploadTask {
   }
 
 /**
- * Executes the snapshot operation for this public SDK type.
+ * Returns the current operation snapshot.
  *
  * @returns The result produced by `snapshot`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalResumableUploadTask } from "fusabase/relational";
- * const result = client.snapshot();
- * void result;
- * ```
  */
   snapshot(): RelationalResumableUploadSession | null {
     if (!this.uploadIdValue) return null;
@@ -1181,6 +1174,9 @@ export class RelationalResumableUploadTask {
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * const files = client.storage.from("avatars");
  * await files.upload("profile.png", file, { contentType: file.type });
  * ```
@@ -1194,9 +1190,10 @@ export class RelationalStorageFileApi {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = new RelationalStorageFileApi(value, value);
- * void result;
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
+ * const { data, error } = await client.storage.from("product-images").list();
  * ```
  */
   constructor(
@@ -1218,6 +1215,16 @@ export class RelationalStorageFileApi {
     const response = await fusabaseFetch(this.app, url.toString(), init);
     if (!response.ok) throw await parseStorageError(response);
     return response;
+  }
+
+  private assertSupportedUploadOptions(options: RelationalUploadOptions): void {
+    if (options.upsert === false) {
+      throw new RelationalStorageError(
+        "upsert: false is not supported; the storage service cannot prevent an existing object from being replaced",
+        400,
+        { code: "unsupported-upsert-option" },
+      );
+    }
   }
 
   private async retryingFetch(
@@ -1252,10 +1259,15 @@ export class RelationalStorageFileApi {
    * `ArrayBuffer`, `Uint8Array`, or string.
    * @param fileOptions - `RelationalUploadOptions` object:
    * `{ contentType?: string, cacheControl?: string, upsert?: boolean,
-   * metadata?: Record<string, string>, headers?: HeadersInit }`.
+   * metadata?: Record<string, string>, headers?: HeadersInit }`. `upsert:
+   * false` is unsupported and returns an error before making a request because
+   * the storage service cannot guarantee preservation of an existing object.
    * @returns A response containing object metadata or an operation error.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * const result = await client.storage.from("avatars").upload("ada.png", file);
    * ```
    */
@@ -1265,6 +1277,7 @@ export class RelationalStorageFileApi {
     fileOptions: RelationalUploadOptions = {}
   ): Promise<RelationalStorageResponse<RelationalUploadData>> {
     return this.request(async () => {
+      this.assertSupportedUploadOptions(fileOptions);
       const objectPath = normalizeStoragePath(path);
       ensureStorageName(objectPath, "storage path");
 
@@ -1283,18 +1296,12 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the update operation for this public SDK type.
+ * Updates the resource.
  *
  * @param path - The relative resource path.
  * @param fileBody - The fileBody accepted by this operation.
  * @param fileOptions - The fileOptions accepted by this operation.
  * @returns The result produced by `update`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.update("example", value, value);
- * void result;
- * ```
  */
   update(
     path: string,
@@ -1310,6 +1317,9 @@ export class RelationalStorageFileApi {
    * @returns A response containing the downloaded bytes or an operation error.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * const { data } = await client.storage.from("avatars").download("ada.png");
    * ```
    */
@@ -1326,19 +1336,29 @@ export class RelationalStorageFileApi {
     });
   }
 
-/**
- * Executes the list operation for this public SDK type.
- *
- * @param path - The relative resource path.
- * @param options - Optional settings that change this operation.
- * @returns The result produced by `list`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.list("example", value);
- * void result;
- * ```
- */
+  /**
+   * Lists objects and folder entries at a storage path.
+   *
+   * @param path - The folder path relative to the bucket. Defaults to the bucket root.
+   * @param options - The page size (`limit`) and page token (`offset`). On the
+   * returned page, `search` filters names by case-sensitive substring and
+   * `sortBy` can sort by `"name"` in ascending or descending order.
+   * @returns The objects and folder entries, or an error.
+   *
+   * @example List files in a folder
+   * ```ts
+   * import { createClient } from "@fusabase/fusabase-relational";
+   * import { config } from "./fusabase-config.js"; // Exports the app config from the console.
+   *
+   * const client = createClient(config.ords_host, config);
+   * const { data, error } = await client.storage.from("avatars").list("profiles", {
+   *   limit: 100,
+   *   sortBy: { column: "name", order: "asc" },
+   * });
+   * if (error) throw error;
+   * console.log(data?.map(({ name }) => name));
+   * ```
+   */
   async list(
     path = "",
     options: RelationalSearchOptions = {}
@@ -1376,6 +1396,9 @@ export class RelationalStorageFileApi {
    * @returns A response containing removed-object metadata or an operation error.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * await client.storage.from("avatars").remove(["old.png"]);
    * ```
    */
@@ -1397,18 +1420,12 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the createSignedUrl operation for this public SDK type.
+ * Creates a time-limited URL for a stored object.
  *
  * @param path - The relative resource path.
  * @param expiresIn - The expiresIn accepted by this operation.
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `createSignedUrl`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.createSignedUrl("example", value, value);
- * void result;
- * ```
  */
   createSignedUrl(
     path: string,
@@ -1443,18 +1460,12 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the createSignedUrls operation for this public SDK type.
+ * Creates time-limited URLs for stored objects.
  *
  * @param paths - The paths accepted by this operation.
  * @param expiresIn - The expiresIn accepted by this operation.
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `createSignedUrls`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.createSignedUrls("example", value, value);
- * void result;
- * ```
  */
   async createSignedUrls(
     paths: string[],
@@ -1473,17 +1484,11 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the createSignedUploadUrl operation for this public SDK type.
+ * Configures or runs the create signed upload url operation.
  *
  * @param path - The relative resource path.
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `createSignedUploadUrl`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.createSignedUploadUrl("example", value);
- * void result;
- * ```
  */
   createSignedUploadUrl(
     path: string,
@@ -1520,19 +1525,13 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the uploadToSignedUrl operation for this public SDK type.
+ * Uploads an object through a signed URL.
  *
  * @param path - The relative resource path.
  * @param token - The token accepted by this operation.
  * @param fileBody - The fileBody accepted by this operation.
  * @param fileOptions - The fileOptions accepted by this operation.
  * @returns The result produced by `uploadToSignedUrl`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.uploadToSignedUrl("example", value, value, value);
- * void result;
- * ```
  */
   uploadToSignedUrl(
     path: string,
@@ -1562,17 +1561,11 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the createResumableUpload operation for this public SDK type.
+ * Configures or runs the create resumable upload operation.
  *
  * @param path - The relative resource path.
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `createResumableUpload`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.createResumableUpload("example", value);
- * void result;
- * ```
  */
   createResumableUpload(
     path: string,
@@ -1611,18 +1604,12 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the uploadResumable operation for this public SDK type.
+ * Uploads an object with resumable transfer support.
  *
  * @param path - The relative resource path.
  * @param fileBody - The fileBody accepted by this operation.
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `uploadResumable`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.uploadResumable("example", value, value);
- * void result;
- * ```
  */
   uploadResumable(
     path: string,
@@ -1712,19 +1699,13 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the resumeUpload operation for this public SDK type.
+ * Configures or runs the resume upload operation.
  *
  * @param path - The relative resource path.
  * @param uploadId - The uploadId accepted by this operation.
  * @param fileBody - The fileBody accepted by this operation.
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `resumeUpload`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.resumeUpload("example", value, value, value);
- * void result;
- * ```
  */
   resumeUpload(
     path: string,
@@ -1736,7 +1717,7 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the createResumableUploadTask operation for this public SDK type.
+ * Configures or runs the create resumable upload task operation.
  *
  * @param path - The relative resource path.
  * @param fileBody - The fileBody accepted by this operation.
@@ -1744,9 +1725,9 @@ export class RelationalStorageFileApi {
  * @returns The result produced by `createResumableUploadTask`, including any requested data or handle.
  * @example
  * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.createResumableUploadTask("example", value, value);
- * void result;
+ * import { RelationalStorageFileApi } from "@fusabase/fusabase-relational";
+ * const task = files.createResumableUploadTask("exports/march-report.csv", reportBlob);
+ * void task;
  * ```
  */
   createResumableUploadTask(
@@ -1758,17 +1739,11 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the commitResumableUpload operation for this public SDK type.
+ * Configures or runs the commit resumable upload operation.
  *
  * @param path - The relative resource path.
  * @param uploadId - The uploadId accepted by this operation.
  * @returns The result produced by `commitResumableUpload`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.commitResumableUpload("example", value);
- * void result;
- * ```
  */
   commitResumableUpload(
     path: string,
@@ -1791,17 +1766,11 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the abortResumableUpload operation for this public SDK type.
+ * Configures or runs the abort resumable upload operation.
  *
  * @param path - The relative resource path.
  * @param uploadId - The uploadId accepted by this operation.
  * @returns The result produced by `abortResumableUpload`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.abortResumableUpload("example", value);
- * void result;
- * ```
  */
   abortResumableUpload(
     path: string,
@@ -1824,17 +1793,11 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the getPublicUrl operation for this public SDK type.
+ * Returns the public URL for a stored object.
  *
  * @param path - The relative resource path.
  * @param expiresIn - The expiresIn accepted by this operation.
  * @returns The result produced by `getPublicUrl`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.getPublicUrl("example", value);
- * void result;
- * ```
  */
   async getPublicUrl(
     path: string,
@@ -1848,16 +1811,10 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the exists operation for this public SDK type.
+ * Configures or runs the exists operation.
  *
  * @param path - The relative resource path.
  * @returns The result produced by `exists`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.exists("example");
- * void result;
- * ```
  */
   exists(path: string): Promise<RelationalStorageResponse<boolean>> {
     return this.request(async () => {
@@ -1877,32 +1834,20 @@ export class RelationalStorageFileApi {
   }
 
 /**
- * Executes the info operation for this public SDK type.
+ * Configures or runs the info operation.
  *
  * @param path - The relative resource path.
  * @returns The result produced by `info`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.info("example");
- * void result;
- * ```
  */
   info(path: string): Promise<RelationalStorageResponse<RelationalFileObject>> {
     return this.getMetadata(path);
   }
 
 /**
- * Executes the getMetadata operation for this public SDK type.
+ * Retrieves the object metadata.
  *
  * @param path - The relative resource path.
  * @returns The result produced by `getMetadata`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalStorageFileApi } from "fusabase/relational";
- * const result = client.getMetadata("example");
- * void result;
- * ```
  */
   getMetadata(path: string): Promise<RelationalStorageResponse<RelationalFileObject>> {
     return this.request(async () => {
@@ -1923,6 +1868,9 @@ export class RelationalStorageFileApi {
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * const files = client.storage.from("media");
  * ```
  */
@@ -1934,9 +1882,10 @@ export class RelationalStorageClient {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { RelationalStorageClient } from "fusabase/relational";
- * const result = new RelationalStorageClient(value);
- * void result;
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
+ * const { data, error } = await client.storage.from("product-images").list();
  * ```
  */
   constructor(private readonly app: App) {}
@@ -1947,6 +1896,9 @@ export class RelationalStorageClient {
    * @returns A bucket-scoped file API.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * const files = client.storage.from("avatars");
    * ```
    */
@@ -1968,12 +1920,53 @@ function normalizeData(body: unknown): unknown {
   return body;
 }
 
+function countReturnedRows(data: unknown): number {
+  if (Array.isArray(data)) return data.length;
+  return data == null ? 0 : 1;
+}
+
+function countMutationRows(body: unknown, field: "rowsUpdated" | "rowsMerged" | "rowsDeleted"): number | null {
+  if (!body || typeof body !== "object") return null;
+  const value = (body as Record<string, unknown>)[field];
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+const EXACT_COUNT_ALIAS = "__fusabase_exact_count";
+
+function exactCountFromAggregate(data: unknown): number | null {
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row || typeof row !== "object") return null;
+  const record = row as Record<string, unknown>;
+  const key = Object.keys(record).find(candidate => candidate.toLowerCase() === EXACT_COUNT_ALIAS);
+  const value = key ? record[key] : undefined;
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : null;
+}
+
+function cardinalityError(rowCount: number, single: boolean): RelationalDatabaseError | null {
+  if (single && rowCount !== 1) {
+    return new RelationalDatabaseError("JSON object requested, multiple (or no) rows returned", 406, {
+      code: "PGRST116",
+      details: `Expected exactly one row, but the query returned ${rowCount}.`,
+    });
+  }
+  if (!single && rowCount > 1) {
+    return new RelationalDatabaseError("JSON object requested, multiple rows returned", 406, {
+      code: "PGRST116",
+      details: `Expected zero or one row, but the query returned ${rowCount}.`,
+    });
+  }
+  return null;
+}
+
 /**
  * Builds an awaitable filtered data request. Each modifier returns this builder,
  * allowing calls to be chained until it is awaited.
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * const { data, error } = await client.from("tasks").select().eq("done", false);
  * ```
  */
@@ -1985,12 +1978,6 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
  *
  * @param state - The state accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = new RelationalFilterBuilder(value);
- * void result;
- * ```
  */
   constructor(state: RequestState) {
     this.state = state;
@@ -1998,19 +1985,42 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
 
   /**
    * Selects the returned columns.
+   * `columns` also accepts aggregates: `count()`, `amount.sum()`,
+   * `amount.avg()`, `amount.min()`, and `amount.max()`. Prefix an aggregate
+   * with `alias:` to name its output, for example
+   * `total:amount.sum()`. Aggregate values are returned in `data`; this is
+   * separate from the response `count` option. A relation aggregate such as
+   * `items(count)` selects only the related count, returning
+   * `items: [{ count: number }]` rather than the related item rows.
    * @param columns - Comma-separated projection string, or `"*"` for all columns.
-   * @param options - `{ head?: boolean, count?: "exact" | "planned" |
-   * "estimated" }` request preferences.
+   * @param options - `{ head?: boolean, count?: "exact" }` request
+   * preferences. `head: true` returns `data: null` and executes only an
+   * aggregate request. Exact count executes a `count()` aggregate with the
+   * same filters, excluding order and pagination. `"planned"` and
+   * `"estimated"` return an unsupported-option error.
    * @returns This builder for further filtering or awaiting.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * const result = await client.from("tasks").select("id,title").eq("done", false);
+   * ```
+   * @example
+   * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
+   * const { data } = await client.from("orders")
+   *   .select("row_count:count(),total:amount.sum(),average:amount.avg()")
+   *   .single();
    * ```
    */
   select(columns = "*", options: { head?: boolean; count?: CountPreference } = {}): this {
-    void options;
     this.state.columns = cleanSelectColumns(columns);
     this.state.projection = projectionFor(columns);
+    this.state.head = options.head === true;
+    if (options.count !== undefined) this.state.countPreference = options.count;
     if (this.state.operation !== "select") {
       this.state.returnRows = true;
     }
@@ -2024,6 +2034,9 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
    * @returns This builder.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * const result = await client.from("tasks").select().eq("id", 1);
    * ```
    */
@@ -2033,17 +2046,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the neq operation for this public SDK type.
+ * Configures or runs the neq operation.
  *
  * @param column - The column accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `neq`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.neq(value, { title: "Example" });
- * void result;
- * ```
  */
   neq(column: string, value: unknown): this {
     appendPredicate(this.state, operatorPredicate(column, "$ne", value));
@@ -2051,17 +2058,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the gt operation for this public SDK type.
+ * Configures or runs the gt operation.
  *
  * @param column - The column accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `gt`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.gt(value, { title: "Example" });
- * void result;
- * ```
  */
   gt(column: string, value: unknown): this {
     appendPredicate(this.state, operatorPredicate(column, "$gt", value));
@@ -2069,17 +2070,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the gte operation for this public SDK type.
+ * Configures or runs the gte operation.
  *
  * @param column - The column accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `gte`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.gte(value, { title: "Example" });
- * void result;
- * ```
  */
   gte(column: string, value: unknown): this {
     appendPredicate(this.state, operatorPredicate(column, "$gte", value));
@@ -2087,17 +2082,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the lt operation for this public SDK type.
+ * Configures or runs the lt operation.
  *
  * @param column - The column accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `lt`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.lt(value, { title: "Example" });
- * void result;
- * ```
  */
   lt(column: string, value: unknown): this {
     appendPredicate(this.state, operatorPredicate(column, "$lt", value));
@@ -2105,17 +2094,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the lte operation for this public SDK type.
+ * Configures or runs the lte operation.
  *
  * @param column - The column accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `lte`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.lte(value, { title: "Example" });
- * void result;
- * ```
  */
   lte(column: string, value: unknown): this {
     appendPredicate(this.state, operatorPredicate(column, "$lte", value));
@@ -2123,17 +2106,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the like operation for this public SDK type.
+ * Configures or runs the like operation.
  *
  * @param column - The column accepted by this operation.
  * @param pattern - The pattern accepted by this operation.
  * @returns The result produced by `like`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.like(value, value);
- * void result;
- * ```
  */
   like(column: string, pattern: string): this {
     appendPredicate(this.state, operatorPredicate(column, "$like", pattern));
@@ -2141,17 +2118,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the ilike operation for this public SDK type.
+ * Configures or runs the ilike operation.
  *
  * @param column - The column accepted by this operation.
  * @param pattern - The pattern accepted by this operation.
  * @returns The result produced by `ilike`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.ilike(value, value);
- * void result;
- * ```
  */
   ilike(column: string, pattern: string): this {
     appendPredicate(this.state, operatorPredicate(column, "$ilike", pattern));
@@ -2160,17 +2131,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
 
   /** Matches a column case-insensitively against every supplied pattern. */
 /**
- * Executes the ilikeAllOf operation for this public SDK type.
+ * Configures or runs the ilike all of operation.
  *
  * @param column - The column accepted by this operation.
  * @param patterns - The patterns accepted by this operation.
  * @returns The result produced by `ilikeAllOf`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.ilikeAllOf(value, value);
- * void result;
- * ```
  */
   ilikeAllOf(column: string, patterns: readonly string[]): this {
     appendPredicate(this.state, {
@@ -2181,17 +2146,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
 
   /** Matches a column case-insensitively against at least one supplied pattern. */
 /**
- * Executes the ilikeAnyOf operation for this public SDK type.
+ * Configures or runs the ilike any of operation.
  *
  * @param column - The column accepted by this operation.
  * @param patterns - The patterns accepted by this operation.
  * @returns The result produced by `ilikeAnyOf`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.ilikeAnyOf(value, value);
- * void result;
- * ```
  */
   ilikeAnyOf(column: string, patterns: readonly string[]): this {
     appendPredicate(this.state, {
@@ -2201,17 +2160,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the is operation for this public SDK type.
+ * Configures or runs the is operation.
  *
  * @param column - The column accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `is`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.is(value, { title: "Example" });
- * void result;
- * ```
  */
   is(column: string, value: boolean | null): this {
     const op = value === null ? "$exists" : "$eq";
@@ -2221,17 +2174,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the in operation for this public SDK type.
+ * Configures or runs the in operation.
  *
  * @param column - The column accepted by this operation.
- * @param values - The values to store or transform.
+ * @param values - Values that must match the column.
  * @returns The result produced by `in`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.in(value, { title: "Example" });
- * void result;
- * ```
  */
   in(column: string, values: readonly unknown[]): this {
     appendPredicate(this.state, operatorPredicate(column, "$in", [...values]));
@@ -2239,17 +2186,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the contains operation for this public SDK type.
+ * Configures or runs the contains operation.
  *
  * @param column - The column accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `contains`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.contains("tags", ["oracle", "database"]);
- * void result;
- * ```
  */
   contains(column: string, value: readonly unknown[]): this {
     appendPredicate(this.state, operatorPredicate(column, "$all", [...value]));
@@ -2257,7 +2198,7 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the containedBy operation for this public SDK type.
+ * Configures or runs the contained by operation.
  *
  * @param column - The column accepted by this operation.
  * @param value - The value to store or transform.
@@ -2269,17 +2210,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the overlaps operation for this public SDK type.
+ * Configures or runs the overlaps operation.
  *
  * @param column - The column accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `overlaps`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.overlaps("tags", ["oracle", "database"]);
- * void result;
- * ```
  */
   overlaps(column: string, value: string | readonly unknown[]): this {
     if (typeof value === "string") {
@@ -2290,7 +2225,7 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the rangeAdjacent operation for this public SDK type.
+ * Configures or runs the range adjacent operation.
  *
  * @param column - The column accepted by this operation.
  * @param range - The range accepted by this operation.
@@ -2302,7 +2237,7 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the rangeGt operation for this public SDK type.
+ * Configures or runs the range gt operation.
  *
  * @param column - The column accepted by this operation.
  * @param range - The range accepted by this operation.
@@ -2314,7 +2249,7 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the rangeGte operation for this public SDK type.
+ * Configures or runs the range gte operation.
  *
  * @param column - The column accepted by this operation.
  * @param range - The range accepted by this operation.
@@ -2326,7 +2261,7 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the rangeLt operation for this public SDK type.
+ * Configures or runs the range lt operation.
  *
  * @param column - The column accepted by this operation.
  * @param range - The range accepted by this operation.
@@ -2338,7 +2273,7 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the rangeLte operation for this public SDK type.
+ * Configures or runs the range lte operation.
  *
  * @param column - The column accepted by this operation.
  * @param range - The range accepted by this operation.
@@ -2350,17 +2285,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the textSearch operation for this public SDK type.
+ * Configures or runs the text search operation.
  *
  * @param column - The column accepted by this operation.
  * @param query - The query whose results are requested.
  * @returns The result produced by `textSearch`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.textSearch("title", "oracle");
- * void result;
- * ```
  */
   textSearch(column: string, query: string): this {
     appendPredicate(this.state, operatorPredicate(column, "$instr", query));
@@ -2368,16 +2297,10 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the match operation for this public SDK type.
+ * Configures or runs the match operation.
  *
  * @param query - The query whose results are requested.
  * @returns The result produced by `match`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.match({ status: "open" });
- * void result;
- * ```
  */
   match(query: Record<string, unknown>): this {
     for (const [column, value] of Object.entries(query)) {
@@ -2387,18 +2310,12 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the not operation for this public SDK type.
+ * Configures or runs the not operation.
  *
  * @param column - The column accepted by this operation.
  * @param operator - The operator accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `not`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.not("status", "eq", "archived");
- * void result;
- * ```
  */
   not(column: string, operator: string, value: unknown): this {
     appendPredicate(this.state, createFilterPredicate(column, operator, value, true));
@@ -2406,16 +2323,10 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the or operation for this public SDK type.
+ * Configures or runs the or operation.
  *
  * @param filters - The filters accepted by this operation.
  * @returns The result produced by `or`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.or("status.eq.open,status.eq.pending");
- * void result;
- * ```
  */
   or(filters: string): this {
     appendPredicate(this.state, parseFilter(`or(${filters})`));
@@ -2424,16 +2335,10 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
 
   /** Groups PostgREST-style filter expressions with logical AND. */
 /**
- * Executes the and operation for this public SDK type.
+ * Configures or runs the and operation.
  *
  * @param filters - The filters accepted by this operation.
  * @returns The result produced by `and`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.and("priority.gte.2,status.eq.open");
- * void result;
- * ```
  */
   and(filters: string): this {
     appendPredicate(this.state, parseFilter(`and(${filters})`));
@@ -2441,18 +2346,12 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the filter operation for this public SDK type.
+ * Configures or runs the filter operation.
  *
  * @param column - The column accepted by this operation.
  * @param operator - The operator accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `filter`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.filter("priority", "gte", 2);
- * void result;
- * ```
  */
   filter(column: string, operator: string, value: unknown): this {
     appendPredicate(this.state, createFilterPredicate(column, operator, value));
@@ -2460,17 +2359,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the order operation for this public SDK type.
+ * Configures or runs the order operation.
  *
  * @param column - The column accepted by this operation.
- * @param options - Optional settings that change this operation.
+ * @param options - Optional ordering settings.
  * @returns The result produced by `order`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.order("created_at", { ascending: false });
- * void result;
- * ```
  */
   order(
     column: string,
@@ -2510,35 +2403,38 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the limit operation for this public SDK type.
+ * Configures or runs the limit operation.
  *
  * @param count - The count accepted by this operation.
  * @returns The result produced by `limit`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.limit(10);
- * void result;
- * ```
  */
   limit(count: number): this {
     this.state.qbe.$limit = count;
     return this;
   }
 
-/**
- * Executes the range operation for this public SDK type.
- *
- * @param from - The from accepted by this operation.
- * @param to - The to accepted by this operation.
- * @returns The result produced by `range`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.range(0, 9);
- * void result;
- * ```
- */
+  /**
+   * Returns a page using zero-based row positions. Both endpoints are inclusive.
+   * Use `order()` with a unique sort key to give each row a stable position.
+   *
+   * @param from - The position of the first row to return.
+   * @param to - The position of the last row to return.
+   * @returns This builder.
+   *
+   * @example Read a page of rows
+   * ```ts
+   * import { createClient } from "@fusabase/fusabase-relational";
+   * import { config } from "./fusabase-config.js"; // Exports the app config from the console.
+   *
+   * const client = createClient(config.ords_host, config);
+   * const { data, error } = await client.from("tasks")
+   *   .select("id,title")
+   *   .order("id")
+   *   .range(10, 19);
+   * if (error) throw error;
+   * console.log(data);
+   * ```
+   */
   range(from: number, to: number): this {
     this.state.qbe.$offset = from;
     this.state.qbe.$limit = to - from + 1;
@@ -2546,49 +2442,34 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the single operation for this public SDK type.
+ * Returns one row as an object instead of an array. The query must return
+ * exactly one row; zero or multiple rows return a `PGRST116` error.
  *
  * @returns The result produced by `single`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.single();
- * void result;
- * ```
  */
   single(): this {
-    this.state.maybeSingle = true;
+    this.state.single = true;
+    this.state.maybeSingle = false;
     return this;
   }
 
 /**
- * Executes the maybeSingle operation for this public SDK type.
+ * Returns zero or one row as an object instead of an array. No matching row
+ * returns `data: null`; multiple rows return a `PGRST116` error.
  *
  * @returns The result produced by `maybeSingle`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.maybeSingle();
- * void result;
- * ```
  */
   maybeSingle(): this {
+    this.state.single = false;
     this.state.maybeSingle = true;
     return this;
   }
 
 /**
- * Executes the abortSignal operation for this public SDK type.
+ * Sets the abort signal used by the request.
  *
  * @param signal - The signal accepted by this operation.
  * @returns The result produced by `abortSignal`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const controller = new AbortController();
- * const result = client.abortSignal(controller.signal);
- * void result;
- * ```
  */
   abortSignal(signal: AbortSignal): this {
     this.state.signal = signal;
@@ -2596,16 +2477,10 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the retry operation for this public SDK type.
+ * Configures or runs the retry operation.
  *
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `retry`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.retry({ maxRetries: 3 });
- * void result;
- * ```
  */
   retry(options: boolean | RelationalRetryOptions = true): this {
     this.state.retry = resolveDatabaseRetryOptions(options);
@@ -2616,12 +2491,6 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
  * Overrides the inferred successful response type without changing the request.
  *
  * @returns A builder whose successful response has the specified type.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.overrideTypes<{ id: string; title: string }>();
- * void result;
- * ```
  */
   overrideTypes<
     NewResult,
@@ -2636,27 +2505,17 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
  * Replaces the inferred successful response type without changing the request.
  *
  * @returns A builder whose successful response has the specified type.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.returns<{ id: string; title: string }>();
- * void result;
- * ```
  */
   returns<NewResult>(): RelationalFilterBuilder<NewResult> {
     return this as unknown as RelationalFilterBuilder<NewResult>;
   }
 
 /**
- * Executes the throwOnError operation for this public SDK type.
+ * Makes a failed request reject instead of returning its error in the response.
+ * A server rejection is thrown immediately even when offline support is
+ * enabled; it is never converted into a queued write for replay.
  *
  * @returns The result produced by `throwOnError`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.throwOnError();
- * void result;
- * ```
  */
   throwOnError(): this {
     this.state.throwOnError = true;
@@ -2664,17 +2523,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the setHeader operation for this public SDK type.
+ * Configures or runs the set header operation.
  *
  * @param name - Optional name used to identify the resource.
  * @param value - The value to store or transform.
  * @returns The result produced by `setHeader`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.setHeader("x-request-id", "request-123");
- * void result;
- * ```
  */
   setHeader(name: string, value: string): this {
     this.state.headers.set(name, value);
@@ -2696,17 +2549,11 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
 /**
- * Executes the then operation for this public SDK type.
+ * Configures or runs the then operation.
  *
  * @param onfulfilled - The onfulfilled accepted by this operation.
  * @param onrejected - The onrejected accepted by this operation.
  * @returns The result produced by `then`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalFilterBuilder } from "fusabase/relational";
- * const result = client.then((response) => response.data);
- * void result;
- * ```
  */
   then<TResult1 = RelationalResponse<Result>, TResult2 = never>(
     onfulfilled?: ((value: RelationalResponse<Result>) => TResult1 | PromiseLike<TResult1>) | null,
@@ -2813,11 +2660,28 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
   }
 
   private async execute(): Promise<RelationalResponse<Result>> {
+    if (this.state.countPreference && this.state.countPreference !== "exact") {
+      const error = new RelationalDatabaseError(
+        `count: "${this.state.countPreference}" is not supported; use count: "exact"`,
+        400,
+        { code: "unsupported-count-preference" },
+      );
+      if (this.state.throwOnError) throw error;
+      return { data: null, error, count: null, status: error.status, statusText: "Bad Request" };
+    }
     if (isOfflineEnabledForApp(this.state.app)) {
-      return executeOfflineRequest(
+      const result = await executeOfflineRequest(
         this.toOfflineRequest(),
         request => RelationalFilterBuilder.executeRemoteRequest(request)
-      ) as Promise<RelationalResponse<Result>>;
+      ) as RelationalResponse<Result>;
+      if (this.state.operation === "select" && this.state.head && !result.error) {
+        return {
+          ...result,
+          data: null,
+          count: this.state.countPreference === "exact" ? result.count : null,
+        };
+      }
+      return result;
     }
     return this.executeRemote();
   }
@@ -2843,6 +2707,9 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
       signal: this.state.signal,
       retry: this.state.retry ? { ...this.state.retry } : undefined,
       returnRows: this.state.returnRows,
+      countPreference: this.state.countPreference,
+      head: this.state.head,
+      single: this.state.single,
       maybeSingle: this.state.maybeSingle,
       cacheSource: this.state.cacheSource,
       requireComplete: this.state.requireComplete,
@@ -2865,6 +2732,9 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
       overload: request.overload,
       onConflict: request.onConflict,
       returnRows: request.returnRows,
+      countPreference: request.countPreference,
+      head: request.head,
+      single: request.single,
       maybeSingle: request.maybeSingle,
       mutationId: request.mutationId,
       throwOnError: request.throwOnError,
@@ -2874,7 +2744,56 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
     return new RelationalFilterBuilder(state).executeRemote();
   }
 
+  private async executeExactCount(): Promise<RelationalResponse<unknown>> {
+    const qbe = {
+      ...this.state.qbe,
+      $query: this.state.qbe.$query ? structuredClone(this.state.qbe.$query) : undefined,
+      $asof: this.state.qbe.$asof ? { ...this.state.qbe.$asof } : undefined,
+    };
+    delete qbe.$orderby;
+    delete qbe.$limit;
+    delete qbe.$offset;
+    const state = cloneState({
+      ...this.state,
+      columns: [],
+      projection: projectionFor(`${EXACT_COUNT_ALIAS}:count()`),
+      qbe,
+      countPreference: undefined,
+      head: false,
+      single: false,
+      maybeSingle: false,
+    });
+    return new RelationalFilterBuilder(state).executeRemote();
+  }
+
   private async executeRemote(): Promise<RelationalResponse<Result>> {
+    if (this.state.operation === "select" && this.state.head) {
+      const aggregate = await this.executeExactCount();
+      if (aggregate.error) {
+        return {
+          data: null,
+          error: aggregate.error,
+          count: null,
+          status: aggregate.status,
+          statusText: aggregate.statusText,
+        };
+      }
+      const exactCount = exactCountFromAggregate(aggregate.data);
+      if (exactCount === null) {
+        const error = new RelationalDatabaseError("The head aggregate returned an invalid response", 500, {
+          code: "invalid-count-response",
+        });
+        if (this.state.throwOnError) throw error;
+        return { data: null, error, count: null, status: error.status, statusText: "Internal Server Error" };
+      }
+      return {
+        data: null,
+        error: null,
+        count: this.state.countPreference === "exact" ? exactCount : null,
+        status: aggregate.status,
+        statusText: aggregate.statusText,
+      };
+    }
     const { method, url, body } = this.buildRequest();
     const headers = new Headers(this.state.headers);
     headers.set("Content-Type", "application/json");
@@ -2909,15 +2828,58 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
     const text = await response.text();
     const parsed = text ? JSON.parse(text) : null;
     let data = normalizeData(parsed);
+    let count: number | null = null;
+    if (this.state.countPreference === "exact") {
+      if (this.state.operation === "select") {
+        const aggregate = await this.executeExactCount();
+        if (aggregate.error) {
+          return {
+            data: null,
+            error: aggregate.error,
+            count: null,
+            status: aggregate.status,
+            statusText: aggregate.statusText,
+          };
+        }
+        count = exactCountFromAggregate(aggregate.data);
+        if (count === null) {
+          const error = new RelationalDatabaseError("The exact count aggregate returned an invalid response", 500, {
+            code: "invalid-count-response",
+          });
+          if (this.state.throwOnError) throw error;
+          return { data: null, error, count: null, status: error.status, statusText: "Internal Server Error" };
+        }
+      } else if (this.state.operation === "insert") {
+        count = this.state.rows?.length ?? 0;
+      } else if (this.state.operation === "update") {
+        count = countMutationRows(parsed, "rowsUpdated");
+      } else if (this.state.operation === "upsert") {
+        count = countMutationRows(parsed, "rowsMerged");
+      } else if (this.state.operation === "delete") {
+        count = countMutationRows(parsed, "rowsDeleted");
+      }
+    }
 
-    if (this.state.maybeSingle && Array.isArray(data)) {
-      data = data.length === 1 ? data[0] : null;
+    if (this.state.single || this.state.maybeSingle) {
+      const rowCount = countReturnedRows(data);
+      const error = cardinalityError(rowCount, this.state.single === true);
+      if (error) {
+        if (this.state.throwOnError) throw error;
+        return {
+          data: null,
+          error,
+          count: null,
+          status: error.status,
+          statusText: "Not Acceptable",
+        };
+      }
+      if (Array.isArray(data)) data = rowCount === 1 ? data[0] : null;
     }
 
     return {
       data: data as Result,
       error: null,
-      count: null,
+      count,
       status: response.status,
       statusText: response.statusText,
     };
@@ -2929,6 +2891,9 @@ export class RelationalFilterBuilder<Result = unknown> implements PromiseLike<Re
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * const query = client.from("tasks");
  * ```
  */
@@ -2940,25 +2905,28 @@ export class RelationalQueryBuilder {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { RelationalQueryBuilder } from "fusabase/relational";
- * const result = new RelationalQueryBuilder(value);
- * void result;
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
+ * const { data, error } = await client.from("orders").select();
  * ```
  */
   constructor(private readonly state: RequestState) {}
 
 /**
- * Executes the select operation for this public SDK type.
+ * Starts a select operation. The projection accepts columns, relations, and
+ * `count()`, `column.sum()`, `column.avg()`, `column.min()`, and
+ * `column.max()` aggregates. Use `alias:column.sum()` to name an aggregate
+ * result; aggregate values are returned in `data`, not the response `count`.
+ * For example, `orders(*,items(count))` returns only the count aggregate for
+ * each `items` relation, not item rows.
  *
- * @param columns - The columns accepted by this operation.
- * @param options - Optional settings that change this operation.
+ * @param columns - Comma-separated projection string, or `"*"` for all columns.
+ * @param options - Optional `{ head?, count?: "exact" }` settings. `head:
+ * true` returns no row data. Exact count uses a separate aggregate and
+ * ignores range/order; `"planned"` and
+ * `"estimated"` return an unsupported-option error.
  * @returns The result produced by `select`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalQueryBuilder } from "fusabase/relational";
- * const result = client.select(value, value);
- * void result;
- * ```
  */
   select(columns = "*", options: { head?: boolean; count?: CountPreference } = {}): RelationalFilterBuilder {
     const state = cloneState({
@@ -2974,81 +2942,95 @@ export class RelationalQueryBuilder {
    * Starts an insert operation.
    * @param values - Row object or array of row objects. Each object maps column
    * names to JSON-compatible values, for example `{ title: string, done: boolean }`.
+   * @param options - Optional `{ count?: "exact" }` preference. Exact count
+   * is the number of rows submitted after a successful request; `"planned"`
+   * and `"estimated"` return an unsupported-option error.
    * @returns A builder that accepts filters, modifiers, and `select()`.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * await client.from("tasks").insert({ title: "Write docs" });
    * ```
    */
-  insert(values: unknown): RelationalFilterBuilder {
+  insert(values: unknown, options: { count?: CountPreference } = {}): RelationalFilterBuilder {
     const state = cloneState({
       ...this.state,
       operation: "insert",
       rows: toRows(values),
       returnRows: false,
+      countPreference: options.count,
     });
     return new RelationalFilterBuilder(state);
   }
 
 /**
- * Executes the upsert operation for this public SDK type.
+ * Configures or runs the upsert operation.
  *
  * @param values - The values to store or transform.
- * @param options - Optional settings that change this operation.
+ * @param options - Optional `{ onConflict, count?: "exact" }` settings.
+ * Exact count is read from the service `rowsMerged` response value;
+ * `"planned"` and `"estimated"` return an unsupported-option error.
  * @returns The result produced by `upsert`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalQueryBuilder } from "fusabase/relational";
- * const result = client.upsert({ title: "Example" }, value);
- * void result;
- * ```
  */
-  upsert(values: unknown, options: { onConflict?: string } = {}): RelationalFilterBuilder {
+  upsert(values: unknown, options: { onConflict?: string; count?: CountPreference } = {}): RelationalFilterBuilder {
     const state = cloneState({
       ...this.state,
       operation: "upsert",
       rows: toRows(values),
       onConflict: options.onConflict,
       returnRows: false,
+      countPreference: options.count,
     });
     return new RelationalFilterBuilder(state);
   }
 
 /**
- * Executes the update operation for this public SDK type.
+ * Updates the resource.
+ *
+ * Chain at least one filter, such as `.eq("id", 7)`. Unfiltered updates are
+ * rejected with status 400 both online and while offline, and are never added
+ * to the local mutation queue.
  *
  * @param values - The values to store or transform.
+ * @param options - Optional `{ count?: "exact" }` preference. Exact count is
+ * read from the service `rowsUpdated` response value; `"planned"` and
+ * `"estimated"` return an unsupported-option error.
  * @returns The result produced by `update`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalQueryBuilder } from "fusabase/relational";
- * const result = client.update({ title: "Example" });
- * void result;
- * ```
  */
-  update(values: unknown): RelationalFilterBuilder {
+  update(values: unknown, options: { count?: CountPreference } = {}): RelationalFilterBuilder {
     const state = cloneState({
       ...this.state,
       operation: "update",
       set: values,
       returnRows: false,
+      countPreference: options.count,
     });
     return new RelationalFilterBuilder(state);
   }
 
   /**
    * Starts a delete operation.
+   *
+   * @param options - Optional `{ count?: "exact" }` preference. Exact count is
+   * read from the service `rowsDeleted` response value; `"planned"` and
+   * `"estimated"` return an unsupported-option error.
    * @returns A builder; add filters before awaiting to limit affected rows.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * await client.from("tasks").delete().eq("id", 1);
    * ```
    */
-  delete(): RelationalFilterBuilder {
+  delete(options: { count?: CountPreference } = {}): RelationalFilterBuilder {
     const state = cloneState({
       ...this.state,
       operation: "delete",
       returnRows: false,
+      countPreference: options.count,
     });
     return new RelationalFilterBuilder(state);
   }
@@ -3079,9 +3061,9 @@ export class RelationalDb {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { RelationalDb } from "fusabase/relational";
- * const result = new RelationalDb(value, "example");
- * void result;
+ * import { createClient } from "@fusabase/fusabase-relational";
+ * const client = createClient(config.ords_host, config);
+ * const { data, error } = await client.from("orders").select();
  * ```
  */
   constructor(readonly app: App, readonly schemaName = app.options.schema) {
@@ -3096,6 +3078,9 @@ export class RelationalDb {
    * @returns A builder for read and write operations.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * const { data } = await client.from("tasks").select();
    * ```
    */
@@ -3117,34 +3102,22 @@ export class RelationalDb {
   }
 
 /**
- * Executes the schema operation for this public SDK type.
+ * Configures or runs the schema operation.
  *
  * @param schema - The schema accepted by this operation.
  * @returns The result produced by `schema`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalDb } from "fusabase/relational";
- * const result = client.schema(value);
- * void result;
- * ```
  */
   schema(schema: string): RelationalDb {
     return new RelationalDb(this.app, schema);
   }
 
 /**
- * Executes the rpc operation for this public SDK type.
+ * Configures or runs the rpc operation.
  *
  * @param fn - The fn accepted by this operation.
  * @param args - The args accepted by this operation.
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `rpc`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalDb } from "fusabase/relational";
- * const result = client.rpc(value, value, value);
- * void result;
- * ```
  */
   rpc(
     fn: string,

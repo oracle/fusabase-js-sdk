@@ -2,7 +2,7 @@
   "name": "@fusabase/app-trust",
   "version": "26.3.1",
   "type": "module",
-  "description": "Oracle Backend for Firebase App Trust package",
+  "description": "Oracle Backend with Firebase APIs App Trust package",
   "main": "./dist/index.js",
   "exports": {
     ".": {
@@ -23,6 +23,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "AGENTS.md"
   ]
 }

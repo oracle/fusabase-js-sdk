@@ -62,11 +62,12 @@ export class UploadTask {
  * @param metadata - The metadata accepted by this operation.
  * @param ref - The ref accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { UploadTask } from "fusabase/storage";
- * const result = new UploadTask({ title: "Example" }, { title: "Example" }, value);
- * void result;
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
   constructor(data: any, metadata: UploadMetadata, ref: any) {
@@ -185,15 +186,9 @@ export class UploadTask {
   }
 
 /**
- * Executes the cancel operation for this public SDK type.
+ * Configures or runs the cancel operation.
  *
  * @returns The result produced by `cancel`, including any requested data or handle.
- * @example
- * ```ts
- * import { UploadTask } from "fusabase/storage";
- * const result = client.cancel();
- * void result;
- * ```
  */
   cancel() {
     this._enqueue(async () => {
@@ -209,18 +204,19 @@ export class UploadTask {
   }
 
 /**
- * Executes the on operation for this public SDK type.
+ * Configures or runs the on operation.
  *
  * @param event - The event accepted by this operation.
  * @param next - The next accepted by this operation.
  * @param error - The authentication or service error to inspect.
  * @param complete - The complete accepted by this operation.
  * @returns The result produced by `on`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { UploadTask } from "fusabase/storage";
- * const result = client.on(value, value, new Error("example"), value);
- * void result;
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
   on(event: string, next: ((snapshot: UploadTaskSnapshot) => void) | null = null, error: ((error: any) => void) | null = null, complete: (() => void) | null = null) {
@@ -299,15 +295,9 @@ export class UploadTask {
   }
 
 /**
- * Executes the resume operation for this public SDK type.
+ * Resumes the operation.
  *
  * @returns The result produced by `resume`, including any requested data or handle.
- * @example
- * ```ts
- * import { UploadTask } from "fusabase/storage";
- * const result = client.resume();
- * void result;
- * ```
  */
   resume(): void {
     if (!this.uploadController.isMultipart) {
@@ -327,15 +317,9 @@ export class UploadTask {
   }
 
 /**
- * Executes the pause operation for this public SDK type.
+ * Pauses the operation.
  *
  * @returns The result produced by `pause`, including any requested data or handle.
- * @example
- * ```ts
- * import { UploadTask } from "fusabase/storage";
- * const result = client.pause();
- * void result;
- * ```
  */
   pause(): void {
     if (!this.uploadController.isMultipart) {
@@ -351,16 +335,17 @@ export class UploadTask {
   }
 
 /**
- * Executes the then operation for this public SDK type.
+ * Configures or runs the then operation.
  *
  * @param onFulfilled - The onFulfilled accepted by this operation.
  * @param onRejected - The onRejected accepted by this operation.
  * @returns The result produced by `then`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { UploadTask } from "fusabase/storage";
- * const result = client.then(value, value);
- * void result;
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
   then(onFulfilled?: ((snapshot: UploadTaskSnapshot) => unknown) | null, onRejected?: ((error: StorageError) => unknown) | null): Promise<unknown> {
@@ -371,15 +356,16 @@ export class UploadTask {
   }
 
 /**
- * Executes the catch operation for this public SDK type.
+ * Configures or runs the catch operation.
  *
  * @param onRejected - The onRejected accepted by this operation.
  * @returns The result produced by `catch`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { UploadTask } from "fusabase/storage";
- * const result = client.catch(value);
- * void result;
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
   catch(onRejected: (error: StorageError) => unknown): Promise<unknown> {
@@ -417,11 +403,12 @@ export class UploadTaskSnapshot {
  * @param metadata - The metadata accepted by this operation.
  * @param ref - The ref accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { UploadTaskSnapshot } from "fusabase/storage";
- * const result = new UploadTaskSnapshot(value, { title: "Example" }, value);
- * void result;
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
   constructor(task: UploadTask, metadata: FullMetadata, ref: any) {

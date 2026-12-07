@@ -105,7 +105,7 @@ export function onSnapshot<AppModelType, DbModelType extends DocumentData>
  * @returns A function that stops the listener.
  * @example
  * ```ts
- * import { onSnapshot } from "fusabase/oracledb";
+ * import { onSnapshot } from "@fusabase/fusabase-collections/oracledb";
  * const unsubscribe = onSnapshot(tasksQuery, { includeMetadataChanges: true }, { next: console.log });
  * unsubscribe();
  * ```
@@ -127,7 +127,7 @@ extends DocumentData>(query: Query<AppModelType, DbModelType>,
  * @returns A function that stops the listener.
  * @example
  * ```ts
- * import { onSnapshot } from "fusabase/oracledb";
+ * import { onSnapshot } from "@fusabase/fusabase-collections/oracledb";
  * const unsubscribe = onSnapshot(tasksQuery, console.log, console.error, () => console.log("complete"));
  * unsubscribe();
  * ```
@@ -148,7 +148,7 @@ DocumentData>(query: Query<AppModelType, DbModelType>, onNext:
  * @returns A function that stops the listener.
  * @example
  * ```ts
- * import { onSnapshot } from "fusabase/oracledb";
+ * import { onSnapshot } from "@fusabase/fusabase-collections/oracledb";
  * const unsubscribe = onSnapshot(tasksQuery, { includeMetadataChanges: true }, console.log, console.error);
  * unsubscribe();
  * ```

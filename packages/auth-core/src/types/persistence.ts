@@ -42,7 +42,7 @@ export interface Persistence {
  *
  * @example
  * ```ts
- * import { browserLocalPersistence, initializeAuth } from "fusabase/auth";
+ * import { browserLocalPersistence, initializeAuth } from "@fusabase/fusabase-collections/auth";
  * const auth = initializeAuth(app, { persistence: browserLocalPersistence });
  * ```
  */
@@ -56,7 +56,7 @@ export const browserLocalPersistence: Persistence = {
  *
  * @example
  * ```ts
- * import { browserSessionPersistence, initializeAuth } from "fusabase/auth";
+ * import { browserSessionPersistence, initializeAuth } from "@fusabase/fusabase-collections/auth";
  * const auth = initializeAuth(app, { persistence: browserSessionPersistence });
  * ```
  */
@@ -70,7 +70,7 @@ export const browserSessionPersistence: Persistence = {
  *
  * @example
  * ```ts
- * import { inMemoryPersistence, initializeAuth } from "fusabase/auth";
+ * import { inMemoryPersistence, initializeAuth } from "@fusabase/fusabase-collections/auth";
  * const auth = initializeAuth(app, { persistence: inMemoryPersistence });
  * ```
  */

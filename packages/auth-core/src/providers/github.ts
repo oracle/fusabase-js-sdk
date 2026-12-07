@@ -57,10 +57,9 @@ export class GithubAuthProvider extends AuthProvider {
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { GithubAuthProvider } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const provider = new GithubAuthProvider();
  * ```
  */
   constructor() {
@@ -90,7 +89,7 @@ export class GithubAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credential operation for this public SDK type.
+ * Configures or runs the credential operation.
  *
  * @param idToken - Optional identity token supplied by the provider.
  * @param accessToken - Optional OAuth access token supplied by the provider.
@@ -98,10 +97,9 @@ export class GithubAuthProvider extends AuthProvider {
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { GithubAuthProvider } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const credential = GithubAuthProvider.credential(undefined, "access-token");
  * ```
  */
   static credential(idToken?: string, accessToken?: string) {
@@ -120,17 +118,19 @@ export class GithubAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credentialFromResult operation for this public SDK type.
+ * Configures or runs the credential from result operation.
  *
  * @param userCredential - The credential result returned by a completed sign-in flow.
  * @returns The result produced by `credentialFromResult`, including any requested data or handle.
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth, GithubAuthProvider, signInWithPopup } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const auth = getAuth(initializeApp(config));
+ * const result = await signInWithPopup(auth, new GithubAuthProvider());
+ * const credential = GithubAuthProvider.credentialFromResult(result);
  * ```
  */
   static credentialFromResult(userCredential: UserCredential): OAuthCredential | null {
@@ -143,17 +143,22 @@ export class GithubAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credentialFromError operation for this public SDK type.
+ * Configures or runs the credential from error operation.
  *
  * @param error - The authentication or service error to inspect.
  * @returns The result produced by `credentialFromError`, including any requested data or handle.
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth, GithubAuthProvider, signInWithPopup } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const auth = getAuth(initializeApp(config));
+ * try {
+ *   await signInWithPopup(auth, new GithubAuthProvider());
+ * } catch (error) {
+ *   const credential = GithubAuthProvider.credentialFromError(error);
+ * }
  * ```
  */
   static credentialFromError(error: AuthError): OAuthCredential | null {
@@ -161,17 +166,17 @@ export class GithubAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the addScope operation for this public SDK type.
+ * Configures or runs the add scope operation.
  *
  * @param scope - An OAuth scope to request.
  * @returns The result produced by `addScope`, including any requested data or handle.
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { GithubAuthProvider } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const provider = new GithubAuthProvider();
+ * provider.addScope("repo");
  * ```
  */
   addScope(scope: string): this {
@@ -179,17 +184,17 @@ export class GithubAuthProvider extends AuthProvider {
     }
 
 /**
- * Executes the setCustomParameters operation for this public SDK type.
+ * Configures or runs the set custom parameters operation.
  *
  * @param params - Provider-specific OAuth parameters.
  * @returns The result produced by `setCustomParameters`, including any requested data or handle.
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { GithubAuthProvider } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const provider = new GithubAuthProvider();
+ * provider.setCustomParameters({ allow_signup: "false" });
  * ```
  */
     setCustomParameters(params: Record<string, unknown>): this {

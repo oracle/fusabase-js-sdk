@@ -87,6 +87,9 @@ export class App {
    *
    * @example
    * ```javascript
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ *
+ * const app = initializeApp(config);
    * // A named app's name is what you provide to initializeApp()
    * const otherApp = initializeApp(otherAppConfig, "other");
    * console.log(otherApp.name);  // "other"
@@ -142,6 +145,9 @@ export class App {
    * @returns The authentication service instance.
    * @example
    * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ *
+ * const app = initializeApp(config);
    * const auth = app.auth();
    * ```
    */
@@ -155,6 +161,9 @@ export class App {
    * @returns The document-data service instance.
    * @example
    * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ *
+ * const app = initializeApp(config);
    * const database = app.oracledb();
    * ```
    */
@@ -169,6 +178,9 @@ export class App {
    * @returns The relational-data service instance.
    * @example
    * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ *
+ * const app = initializeApp(config);
    * const database = app.relational();
    * ```
    */
@@ -185,6 +197,9 @@ export class App {
    * @returns The file-storage service instance.
    * @example
    * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ *
+ * const app = initializeApp(config);
    * const storage = app.storage();
    * ```
    */
@@ -200,6 +215,9 @@ export class App {
    * @returns A promise that resolves when deletion completes.
    * @example
    * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ *
+ * const app = initializeApp(config);
    * await app.delete();
    * ```
    */
@@ -321,18 +339,12 @@ export interface FusabaseOptions {
   /** Normalized backend selected by `initializeApp()`. */
   backendType: ResolvedBackendType;
 
-  /**
-   * An encrypted string used when calling certain APIs that don't need to
-   * access private user data
-   * (example value: `AIzaSyDOCAbC123dEf456GhI789jKl012-MnO`).
-   */
+  /** Base ORDS service URL, including the schema path and trailing slash. */
   ordsHost?: string;
-  /**
-   * Auth domain for the project ID.
-   */
+  /** Database schema used by service requests. */
   schema?: string;
 
-/** Describes the public `appName` value. */
+  /** Application name registered with Oracle Backend. */
   appName?: string;
 
   /**
@@ -343,43 +355,30 @@ export interface FusabaseOptions {
    * Application id.
    */
   appID?: string;
-  /**
-   * The unique identifier for the project across all of Fusabase.
-   */
+  /** Project identifier that scopes service requests. */
   projectID?: string;
-  /**
-   * The default Cloud Storage bucket name.
-   */
+  /** Object or file-storage implementation identifier. */
   objsType?: string;
-  /**
-   * Unique numerical value used to identify each sender that can send
-   * Fusabase Cloud Messaging messages to client apps.
-   */
+  /** Default file-storage bucket name. */
   storageBucket?: string;
-  /**
-   * Unique identifier for the app.
-   */
+  /** Authentication provider or type identifier. */
   authType?: string;
-  /**
-   * An ID automatically created when you enable Analytics in your
-   * Fusabase project and register a web app. In versions 7.20.0
-   * and higher, this parameter is optional.
-   */
+  /** Authentication application or tenant identifier. */
   authID?: string;
 
-  /** Optional IDCS identity domain URL. */
+  /** Optional legacy IDCS identity-domain URL. IDCS authentication uses the configured ORDS host. */
   idcsDomainURL?: string;
 
   /** Whether realtime listeners use sockets. Defaults to `true`. */
   useSocket?: boolean;
 
-/** Describes the public `longPollingInterval` value. */
+  /** Long-poll interval in seconds when sockets are disabled. */
   longPollingInterval?: number;
 
-/** Describes the public `version` value. */
+  /** Configuration version supplied by the backend. */
   version?: number;
 
-/** Describes the public `chunkSize` value. */
+  /** Resumable-upload chunk size in bytes. */
   chunkSize?: number;
 
   /**

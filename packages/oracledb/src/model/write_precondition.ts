@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 /** Represents a condition required before a write is applied. @example `const condition = OracledbWritePrecondition.none();` */
 export class OracledbWritePrecondition {
@@ -31,30 +31,25 @@ export class OracledbWritePrecondition {
   private constructor(readonly exists?: boolean) {}
 
 /**
- * Executes the none operation for this public SDK type.
+ * Configures or runs the none operation.
  *
  * @returns The result produced by `none`, including any requested data or handle.
- * @example
- * ```ts
- * import { OracledbWritePrecondition } from "fusabase/oracledb";
- * const result = OracledbWritePrecondition.none();
- * void result;
- * ```
  */
   static none(): OracledbWritePrecondition {
     return new OracledbWritePrecondition();
   }
 
 /**
- * Executes the exists operation for this public SDK type.
+ * Configures or runs the exists operation.
  *
  * @param exists - The exists accepted by this operation.
  * @returns The result produced by `exists`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { OracledbWritePrecondition } from "fusabase/oracledb";
- * const result = OracledbWritePrecondition.exists(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   static exists(exists: boolean): OracledbWritePrecondition {

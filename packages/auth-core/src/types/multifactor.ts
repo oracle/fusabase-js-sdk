@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { UserCredential } from "../internal/credential.js";
 /**
@@ -31,7 +31,7 @@ import { UserCredential } from "../internal/credential.js";
  *
  * @example
  * ```ts
- * import type { MultiFactorAssertion } from "fusabase/auth";
+ * import type { MultiFactorAssertion } from "@fusabase/fusabase-collections/auth";
  * function submitAssertion(assertion: MultiFactorAssertion) {
  *   console.log(assertion.toJSON());
  * }
@@ -39,14 +39,9 @@ import { UserCredential } from "../internal/credential.js";
  */
 export interface MultiFactorAssertion {
 /**
- * Executes the toJSON operation for this public SDK type.
+ * Configures or runs the to json operation.
  *
  * @returns The result produced by `toJSON`, including any requested data or handle.
- * @example
- * ```ts
- * const result = assertion.toJSON();
- * void result;
- * ```
  */
   toJSON(): object;
 }
@@ -118,43 +113,35 @@ export interface MultiFactorUser {
   readonly enrolledFactors: MultiFactorInfo[];
 
 /**
- * Executes the getSession operation for this public SDK type.
+ * Configures or runs the get session operation.
  *
  * @returns The result produced by `getSession`, including any requested data or handle.
- * @example
- * ```ts
- * import { getSession } from "fusabase/auth";
- * const result = client.getSession();
- * void result;
- * ```
  */
   getSession(): Promise<MultiFactorSession>;
 
 /**
- * Executes the enroll operation for this public SDK type.
+ * Configures or runs the enroll operation.
  *
  * @param assertion - The assertion accepted by this operation.
  * @param displayName - The displayName accepted by this operation.
  * @returns The result produced by `enroll`, including any requested data or handle.
  * @example
  * ```ts
- * import { enroll } from "fusabase/auth";
- * const result = client.enroll(value, "example");
- * void result;
+ * import { enroll } from "@fusabase/fusabase-collections/auth";
+ * await multiFactor(user).enroll(assertion, "Maya's phone");
  * ```
  */
   enroll(assertion: MultiFactorAssertion, displayName?: string | null): Promise<void>;
 
 /**
- * Executes the unenroll operation for this public SDK type.
+ * Configures or runs the unenroll operation.
  *
  * @param option - The option accepted by this operation.
  * @returns The result produced by `unenroll`, including any requested data or handle.
  * @example
  * ```ts
- * import { unenroll } from "fusabase/auth";
- * const result = client.unenroll(value);
- * void result;
+ * import { unenroll } from "@fusabase/fusabase-collections/auth";
+ * await multiFactor(user).unenroll("totp-enrollment-7f3a");
  * ```
  */
   unenroll(option: MultiFactorInfo | string): Promise<void>;
@@ -178,16 +165,10 @@ export interface MultiFactorResolver {
   readonly session: MultiFactorSession;
 
 /**
- * Executes the resolveSignIn operation for this public SDK type.
+ * Configures or runs the resolve sign in operation.
  *
  * @param assertion - The assertion accepted by this operation.
  * @returns The result produced by `resolveSignIn`, including any requested data or handle.
- * @example
- * ```ts
- * import { resolveSignIn } from "fusabase/auth";
- * const result = client.resolveSignIn(value);
- * void result;
- * ```
  */
   resolveSignIn(assertion: MultiFactorAssertion): Promise<UserCredential>;
 }

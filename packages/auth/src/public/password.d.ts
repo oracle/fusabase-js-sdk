@@ -62,7 +62,7 @@ export declare function verifyPasswordResetCode(
  *
  * Example:
  * ```ts
- * import { confirmPasswordReset, getAuth } from 'fusabase/auth';
+ * import { confirmPasswordReset, getAuth } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * await confirmPasswordReset(auth, actionCode, newPassword);

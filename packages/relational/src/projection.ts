@@ -42,7 +42,6 @@ export type ProjectionRelation = {
   hint?: string;
   joinType: "left" | "inner";
   spread?: true;
-  relationCount?: true;
   projection?: Projection;
 };
 
@@ -118,7 +117,9 @@ class ProjectionReader {
         return;
       }
       if (nested && token === "count") {
-        projection.relations.push({ table: "count", joinType: "left", relationCount: true });
+        // `items(count)` selects only an aggregate from the related table;
+        // it must not request the item rows themselves.
+        projection.aggregates.push({ function: "count", alias: "count" });
         return;
       }
       projection.columns.push(this.parseColumn(token, tokenStart));
@@ -140,11 +141,7 @@ class ProjectionReader {
 
     const relation = this.parseRelation(token, tokenStart);
     if (spread) relation.spread = true;
-    if (this.isRelationCount(childProjection)) {
-      relation.relationCount = true;
-    } else {
-      relation.projection = childProjection;
-    }
+    relation.projection = childProjection;
     projection.relations.push(relation);
   }
 
@@ -217,19 +214,6 @@ class ProjectionReader {
     }
     if (quoted) this.fail("Unterminated quoted identifier");
     return value;
-  }
-
-  private isEmpty(projection: Projection): boolean {
-    return !projection.all && !projection.columns.length && !projection.aggregates.length && !projection.relations.length;
-  }
-
-  private isRelationCount(projection: Projection): boolean {
-    return (
-      projection.relations.length === 1 &&
-      projection.relations[0].table === "count" &&
-      projection.relations[0].relationCount === true &&
-      this.isEmpty({ ...projection, relations: [] })
-    );
   }
 
   private consume(value: string): boolean {

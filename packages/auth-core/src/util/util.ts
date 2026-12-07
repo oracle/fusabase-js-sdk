@@ -35,7 +35,7 @@ import { UserCredential } from "../internal/credential.js";
  *
  * @example
  * ```ts
- * import { parseActionCodeURL } from 'fusabase/auth';
+ * import { parseActionCodeURL } from '@fusabase/fusabase-collections/auth';
  * const actionUrl = parseActionCodeURL('https://example.com/?oobCode=ABC123');
  * if (actionUrl) {
  *   console.log(actionUrl.operation);
@@ -52,7 +52,7 @@ import { UserCredential } from "../internal/credential.js";
  *
  * @example
  * ```ts
- * import { getAdditionalUserInfo } from 'fusabase/auth';
+ * import { getAdditionalUserInfo } from '@fusabase/fusabase-collections/auth';
  * const userInfo = getAdditionalUserInfo(userCredential);
  * console.log(userInfo?.providerId);
  * ```
@@ -69,7 +69,7 @@ export declare function getAdditionalUserInfo(
  *
  * @example
  * ```ts
- * import { getAuth, useAuthEmulator } from 'fusabase/auth';
+ * import { getAuth, useAuthEmulator } from '@fusabase/fusabase-collections/auth';
  * const auth = getAuth();
  * useAuthEmulator(auth, 'http://localhost:9099');
  * ```

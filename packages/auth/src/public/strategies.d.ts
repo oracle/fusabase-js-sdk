@@ -37,7 +37,7 @@ import { ConfirmationResult } from '../types/user.js';
  *
  * @example
  * ```ts
- * import { getAuth, initializeRecaptchaConfig } from 'fusabase/auth';
+ * import { getAuth, initializeRecaptchaConfig } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * await initializeRecaptchaConfig(auth);
@@ -50,7 +50,7 @@ export declare function initializeRecaptchaConfig(auth: Auth): Promise<void>;
  *
  * @example
  * ```ts
- * import { getAuth, signInWithCustomToken } from 'fusabase/auth';
+ * import { getAuth, signInWithCustomToken } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * const userCredential = await signInWithCustomToken(auth, customJwtToken);
@@ -66,7 +66,7 @@ export declare function signInWithCustomToken(
  *
  * @example
  * ```ts
- * import { getAuth, signInWithCredential, GoogleAuthProvider } from 'fusabase/auth';
+ * import { getAuth, signInWithCredential, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * const credential = GoogleAuthProvider.credential(idToken);
@@ -83,7 +83,7 @@ export declare function signInWithCredential(
  *
  * @example
  * ```ts
- * import { getAuth, signInWithPopup, GoogleAuthProvider } from 'fusabase/auth';
+ * import { getAuth, signInWithPopup, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * const provider = new GoogleAuthProvider();
@@ -101,7 +101,7 @@ export declare function signInWithPopup(
  *
  * @example
  * ```ts
- * import { getAuth, signInWithRedirect, GoogleAuthProvider } from 'fusabase/auth';
+ * import { getAuth, signInWithRedirect, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * const provider = new GoogleAuthProvider();
@@ -119,7 +119,7 @@ export declare function signInWithRedirect(
  *
  * @example
  * ```ts
- * import { getAuth, signInAnonymously } from 'fusabase/auth';
+ * import { getAuth, signInAnonymously } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * const userCredential = await signInAnonymously(auth);
@@ -132,10 +132,10 @@ export declare function signInAnonymously(auth: Auth): Promise<UserCredential>;
  *
  * @example
  * ```ts
- * import { getAuth, signInWithEmailAndPassword } from 'fusabase/auth';
+ * import { getAuth, signInWithEmailAndPassword } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
- * const userCredential = await signInWithEmailAndPassword(auth, 'user@example.com', 'password123');
+ * const userCredential = await signInWithEmailAndPassword(auth, 'maya.chen@example.test', process.env.DEMO_ACCOUNT_PASSWORD!);
  * ```
  */
 export declare function signInWithEmailAndPassword(
@@ -149,7 +149,7 @@ export declare function signInWithEmailAndPassword(
  *
  * @example
  * ```ts
- * import { getAuth, isSignInWithEmailLink } from 'fusabase/auth';
+ * import { getAuth, isSignInWithEmailLink } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * if (isSignInWithEmailLink(auth, window.location.href)) {
@@ -167,7 +167,7 @@ export declare function isSignInWithEmailLink(
  *
  * @example
  * ```ts
- * import { getAuth, signInWithPhoneNumber, RecaptchaVerifier } from 'fusabase/auth';
+ * import { getAuth, signInWithPhoneNumber, RecaptchaVerifier } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * const verifier = new RecaptchaVerifier('recaptcha-container', {}, auth);
@@ -185,9 +185,9 @@ export declare function signInWithPhoneNumber(
  *
  * @example
  * ```ts
- * import { reauthenticateWithCredential, EmailAuthProvider } from 'fusabase/auth';
+ * import { reauthenticateWithCredential, EmailAuthProvider } from '@fusabase/fusabase-collections/auth';
  *
- * const credential = EmailAuthProvider.credential(user.email!, 'password123');
+ * const credential = EmailAuthProvider.credential(user.email!, process.env.DEMO_ACCOUNT_PASSWORD!);
  * await reauthenticateWithCredential(user, credential);
  * ```
  */
@@ -201,7 +201,7 @@ export declare function reauthenticateWithCredential(
  *
  * @example
  * ```ts
- * import { reauthenticateWithPopup, GoogleAuthProvider } from 'fusabase/auth';
+ * import { reauthenticateWithPopup, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
  *
  * const provider = new GoogleAuthProvider();
  * await reauthenticateWithPopup(user, provider);
@@ -218,7 +218,7 @@ export declare function reauthenticateWithPopup(
  *
  * @example
  * ```ts
- * import { reauthenticateWithRedirect, GoogleAuthProvider } from 'fusabase/auth';
+ * import { reauthenticateWithRedirect, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
  *
  * const provider = new GoogleAuthProvider();
  * await reauthenticateWithRedirect(user, provider);
@@ -235,7 +235,7 @@ export declare function reauthenticateWithRedirect(
  *
  * @example
  * ```ts
- * import { reauthenticateWithPhoneNumber, RecaptchaVerifier } from 'fusabase/auth';
+ * import { reauthenticateWithPhoneNumber, RecaptchaVerifier } from '@fusabase/fusabase-collections/auth';
  *
  * const verifier = new RecaptchaVerifier('recaptcha-container', {}, auth);
  * const confirmationResult = await reauthenticateWithPhoneNumber(user, '+15555550100', verifier);
@@ -253,7 +253,7 @@ export declare function reauthenticateWithPhoneNumber(
  *
  * @example
  * ```ts
- * import { updateCurrentUser } from 'fusabase/auth';
+ * import { updateCurrentUser } from '@fusabase/fusabase-collections/auth';
  *
  * await updateCurrentUser(auth, user);
  * ```
@@ -268,7 +268,7 @@ export declare function updateCurrentUser(
  *
  * @example
  * ```ts
- * import { getAuth, signOut } from 'fusabase/auth';
+ * import { getAuth, signOut } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * await signOut(auth);

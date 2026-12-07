@@ -23,10 +23,10 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 
-import type { App } from "../../app/src/public-types.js";
+import type { App } from "./internal/runtime/app/public-types.js";
 import {
   FusabaseAppTrustError,
   getToken,
@@ -37,7 +37,7 @@ import {
   type AppTrustTokenListener,
   type AppTrustTokenResult,
   type Unsubscribe,
-} from "../../app-trust/src/index.js";
+} from "./internal/runtime/app-trust/index.js";
 
 /**
  * Manages application-attestation tokens for a client.
@@ -47,6 +47,9 @@ import {
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * client.appTrust.initialize({ provider });
  * const token = await client.appTrust.getToken();
  * ```
@@ -59,11 +62,11 @@ export class AppTrustClient {
  *
  * @param app - The app instance that owns this service.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { AppTrustClient } from "fusabase/relational";
- * const result = new AppTrustClient(value);
- * void result;
+ * const token = await appTrust.getToken();
+ * void token;
  * ```
  */
   constructor(private readonly app: App) {}
@@ -75,6 +78,9 @@ export class AppTrustClient {
    * @returns The initialized attestation instance.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * client.appTrust.initialize({ provider });
    * ```
    */
@@ -89,6 +95,9 @@ export class AppTrustClient {
    * @returns A token result containing the token and expiry information.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * const { token } = await client.appTrust.getToken(true);
    * ```
    */
@@ -103,6 +112,9 @@ export class AppTrustClient {
    * @returns A function that removes the listener.
    * @example
    * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
    * const unsubscribe = client.appTrust.onTokenChanged(result => console.log(result.token));
    * unsubscribe();
    * ```

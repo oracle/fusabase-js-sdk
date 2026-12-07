@@ -33,14 +33,30 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Target the TypeDoc output directory
-const docsDir = path.resolve(__dirname, '..', 'docs', 'api-reference');
+const docSets = {
+  'complete-fusabase': {
+    directory: 'api-reference-complete-fusabase',
+    importStyle: 'unscoped',
+    header:
+      '<b> Oracle® Backend JavaScript Modular SDK Reference <br>Release 26.3.1</b><br>'
+  }
+};
+
+const docSetName = process.argv[2];
+const docSet = docSets[docSetName];
+
+if (!docSet) {
+  console.error(`[docs] Expected one of: ${Object.keys(docSets).join(', ')}.`);
+  process.exit(1);
+}
+
+// Target the TypeDoc output directory for the requested documentation set.
+const docsDir = path.resolve(__dirname, '..', 'docs', docSet.directory);
 
 const MARKER = '<!-- injected-custom-header -->';
 
-// Exact header HTML provided by request
-const headerInner =
-  '<b> Oracle&reg; Backend with Firebase APIs JavaScript Modular SDK Reference <br>Release 26.3.1</b><br>G62180-02<br>';
+// Exact header HTML provided for the requested documentation set.
+const headerInner = docSet.header;
 
 // Wrap with layout-friendly container inside TypeDoc main container
 const headerBlock = `
@@ -56,7 +72,7 @@ ${MARKER}
 
  // Footer injection constants
 const FOOTER_MARKER = '<!-- injected-custom-footer -->';
-const footerInner = 'Copyright &copy; 2026, Oracle and/or its affiliates.';
+const footerInner = 'Copyright © 2026, Oracle and/or its affiliates.';
 const footerBlock = `
 ${FOOTER_MARKER}
 <div class="row" style="margin-top: 1rem; margin-bottom: 1rem;">
@@ -143,6 +159,39 @@ async function injectFooter(file) {
   return true;
 }
 
+/**
+ * The source JSDoc documents the independently installable packages, so its
+ * examples use scoped package names such as `@fusabase/auth`. The modular
+ * `fusabase` package exposes the same APIs as unscoped subpaths, such as
+ * `fusabase/auth`. Convert the complete modular reference to those unscoped
+ * paths; package-specific references retain their scoped package paths.
+ */
+async function applyImportStyle(file) {
+  if (docSet.importStyle !== 'unscoped') return false;
+
+  const content = await fs.readFile(file, 'utf8');
+  // TypeDoc renders examples as highlighted <pre><code> blocks. Restrict the
+  // conversion to blocks containing an import statement: package names in
+  // prose and `npm install @fusabase/...` commands must remain untouched.
+  const updated = content.replace(
+    /<pre><code\b[^>]*>[\s\S]*?<\/pre>/g,
+    block =>
+      /<span[^>]*>import<\/span>/.test(block)
+        ? block
+            .replaceAll('@fusabase/fusabase-collections/app-trust', 'fusabase/app-trust')
+            .replaceAll('@fusabase/fusabase-collections/oracledb', 'fusabase/oracledb')
+            .replaceAll('@fusabase/fusabase-collections/storage', 'fusabase/storage')
+            .replaceAll('@fusabase/fusabase-collections/auth', 'fusabase/auth')
+            .replaceAll('@fusabase/fusabase-collections/app', 'fusabase/app')
+            .replaceAll('@fusabase/fusabase-relational', 'fusabase/relational')
+        : block
+  );
+  if (updated === content) return false;
+
+  await fs.writeFile(file, updated, 'utf8');
+  return true;
+}
+
 async function main() {
   // Ensure docs directory exists
   try {
@@ -161,10 +210,10 @@ async function main() {
   for (const f of files) {
     const changedH = await injectHeader(f);
     const changedF = await injectFooter(f);
-    if (changedH) modified++;
-    if (changedF) modified++;
+    const changedImports = await applyImportStyle(f);
+    if (changedH || changedF || changedImports) modified++;
   }
-  console.log(`[docs] Header injection complete. Processed ${files.length} HTML files, modified ${modified}.`);
+  console.log(`[docs] Processed ${files.length} HTML files, modified ${modified}.`);
 }
 
 main().catch((err) => {

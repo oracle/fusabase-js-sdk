@@ -88,7 +88,7 @@ export declare class Query<AppModelType = DocumentData, DbModelType extends Docu
  *
  * @example
  * ```ts
- * import { collection, CollectionReference, addDoc } from 'fusabase/oracledb';
+ * import { collection, CollectionReference, addDoc } from '@fusabase/fusabase-collections/oracledb';
  *
  * const usersCollection: CollectionReference = collection(db, 'users');
  * console.log(usersCollection.id);   // 'users'

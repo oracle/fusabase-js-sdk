@@ -59,11 +59,12 @@ export class Storage {
  *
  * @param app - The app instance that owns this service.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Storage } from "fusabase/storage";
- * const result = new Storage(value);
- * void result;
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
   constructor(app: App) {
@@ -139,15 +140,16 @@ export class Storage {
   }
 
 /**
- * Executes the setMaxOperationRetryTime operation for this public SDK type.
+ * Configures or runs the set max operation retry time operation.
  *
  * @param t - Maximum retry time in milliseconds.
  * @returns The result produced by `setMaxOperationRetryTime`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Storage } from "fusabase/storage";
- * const result = client.setMaxOperationRetryTime(value);
- * void result;
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
   setMaxOperationRetryTime(t: number): void {
@@ -157,15 +159,16 @@ export class Storage {
   }
 
 /**
- * Executes the setMaxUploadRetryTime operation for this public SDK type.
+ * Configures or runs the set max upload retry time operation.
  *
  * @param t - Maximum retry time in milliseconds.
  * @returns The result produced by `setMaxUploadRetryTime`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Storage } from "fusabase/storage";
- * const result = client.setMaxUploadRetryTime(value);
- * void result;
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
   setMaxUploadRetryTime(t: number): void {

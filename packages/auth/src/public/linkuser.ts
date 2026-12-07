@@ -35,7 +35,7 @@ import { PopupRedirectResolver, ApplicationVerifier } from '../types/auth.js';
 //  *
 //  * @example
 //  * ```ts
-//  * import { linkWithCredential, EmailAuthProvider } from 'fusabase/auth';
+//  * import { linkWithCredential, EmailAuthProvider } from '@fusabase/fusabase-collections/auth';
 //  * const credential = EmailAuthProvider.credential(user.email!, 'password123');
 //  * const result = await linkWithCredential(user, credential);
 //  * ```
@@ -50,7 +50,7 @@ import { PopupRedirectResolver, ApplicationVerifier } from '../types/auth.js';
 //  *
 //  * @example
 //  * ```ts
-//  * import { linkWithPhoneNumber, RecaptchaVerifier } from 'fusabase/auth';
+//  * import { linkWithPhoneNumber, RecaptchaVerifier } from '@fusabase/fusabase-collections/auth';
 //  * const verifier = new RecaptchaVerifier('recaptcha-container', {}, auth);
 //  * const confirmationResult = await linkWithPhoneNumber(user, '+15555550100', verifier);
 //  * ```
@@ -66,7 +66,7 @@ import { PopupRedirectResolver, ApplicationVerifier } from '../types/auth.js';
 //  *
 //  * @example
 //  * ```ts
-//  * import { linkWithPopup, GoogleAuthProvider } from 'fusabase/auth';
+//  * import { linkWithPopup, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
 //  * const provider = new GoogleAuthProvider();
 //  * const result = await linkWithPopup(user, provider);
 //  * ```
@@ -82,7 +82,7 @@ import { PopupRedirectResolver, ApplicationVerifier } from '../types/auth.js';
 //  *
 //  * @example
 //  * ```ts
-//  * import { linkWithRedirect, GoogleAuthProvider } from 'fusabase/auth';
+//  * import { linkWithRedirect, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
 //  * const provider = new GoogleAuthProvider();
 //  * await linkWithRedirect(user, provider);
 //  * ```
@@ -98,7 +98,7 @@ import { PopupRedirectResolver, ApplicationVerifier } from '../types/auth.js';
 //  *
 //  * @example
 //  * ```ts
-//  * import { unlink } from 'fusabase/auth';
+//  * import { unlink } from '@fusabase/fusabase-collections/auth';
 //  * const updatedUser = await unlink(user, 'google.com');
 //  * ```
 //  */

@@ -26,12 +26,13 @@
 // 
 
 /**
- * Convenience entrypoint that combines application, authentication, storage,
- * UI, and document-data APIs.
+ * Convenience entrypoint that combines application, authentication, App Trust,
+ * storage, UI, and document-data APIs.
  *
  * @packageDocumentation
  */
 export * from "../../app/src/index.js";
+export * from "../../app-trust/src/index.js";
 export * from "../../auth/src/index.js";
 export * from "../../storage/src/index.js";
 export * from "../../ui/src/index.js";

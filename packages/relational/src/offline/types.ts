@@ -25,8 +25,9 @@
 //-----------------------------------------------------------------------------
 // 
 
-import type { App } from '../../../app/src/public-types.js';
+import type { App } from '../internal/runtime/app/public-types.js';
 import type { Projection } from '../projection.js';
+import type { CountPreference } from '../relational.js';
 
 /**
  * Browser persistence used by the relational offline cache.
@@ -139,11 +140,16 @@ export type RelationalOfflineRequest = {
   signal?: AbortSignal;
   retry?: { enabled: boolean; maxRetries: number; initialDelayMs: number; maxDelayMs: number };
   returnRows: boolean;
+  /** Whether this select should return no row data. */
+  head?: boolean;
+  single?: boolean;
   maybeSingle?: boolean;
   cacheSource?: 'default' | 'cache';
   requireComplete?: boolean;
   /** Durable client mutation ID used by the backend to deduplicate replay. */
   mutationId?: string;
+  /** Requested count strategy for the query or mutation. */
+  countPreference?: CountPreference;
 };
 
 export type RelationalOfflineMutation = {

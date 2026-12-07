@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { UserCredential } from '../internal/credential.js';
 import { PopupRedirectResolver } from '../types/auth.js';
@@ -38,6 +38,11 @@ import { AuthError, authErrorHandler, ErrorCodeMessage } from '../errors.js';
  * @returns A promise resolving with the UserCredential if available, or null.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * const result = await getRedirectResult(auth);
  * ```
  */

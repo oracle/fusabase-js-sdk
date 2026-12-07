@@ -81,11 +81,12 @@ export class OracledbError extends Error {
  * @param message - A human-readable error message.
  * @param stack - The stack accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { OracledbError } from "fusabase/oracledb";
- * const result = new OracledbError(value, value, value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(code: OracledbErrorCode, message?: string, stack?: string) {

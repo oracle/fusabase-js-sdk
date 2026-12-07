@@ -1,9 +1,11 @@
-# @fusabase/oracledb
+# Fusabase JavaScript SDK
+
+> **Part of Oracle Backend with Firebase APIs.** Most apps install `@fusabase/fusabase-collections` and import from `@fusabase/fusabase-collections/oracledb`. See the [Oracle Backend with Firebase APIs guide](https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-collections/README.md).
 
 ## Introduction
 
-`@fusabase/oracledb` provides Firebase-compatible collection and document data
-APIs for Oracle Backend with Firebase APIs (Fusabase). It supports reads,
+`@fusabase/oracledb` provides the collection and document data APIs for
+Oracle Backend with Firebase APIs (Fusabase). It supports reads,
 writes, queries, listeners, transactions, aggregates, vector search, and
 browser offline data.
 
@@ -23,7 +25,7 @@ const db = getOracledb(app);
 
 ## Documentation
 
-- [Oracle Backend for Firebase documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
+- [Oracle Backend with Firebase APIs documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
 
 ## Before you begin
 

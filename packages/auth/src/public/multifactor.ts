@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { AuthError, authErrorHandler, ErrorCode, ErrorCodeMessage } from "../errors.js";
 import { Auth } from "../types/auth.js";
@@ -37,6 +37,11 @@ import { MultiFactorResolver } from "../types/multifactor.js";
  * @returns Resolver used to finish the sign-in operation.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * const resolver = getMultiFactorResolver(auth, error);
  * ```
  */

@@ -41,7 +41,7 @@ import { DocumentData } from '../common/common.js';
  *
  * @example
  * ```ts
- * import { collection } from 'fusabase/oracledb';
+ * import { collection } from '@fusabase/fusabase-collections/oracledb';
  *
  * // Root-level collection
  * const usersCollection = collection(db, 'users');

@@ -34,7 +34,7 @@
  *
  * @example
  * ```ts
- * import { doc, updateDoc, deleteField, serverTimestamp, arrayUnion, increment, FieldValue } from 'fusabase/oracledb';
+ * import { doc, updateDoc, deleteField, serverTimestamp, arrayUnion, increment, FieldValue } from '@fusabase/fusabase-collections/oracledb';
  *
  * const docRef = doc(db, 'users', 'uid123');
  *

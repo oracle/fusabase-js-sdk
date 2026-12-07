@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import type { App } from '../../app/src/public-types.js';
 import type {
@@ -176,11 +176,11 @@ async function loadPersistedTokenIntoState(state: InternalState): Promise<void> 
  * @returns The initialized attestation service.
  * @throws {FusabaseAppTrustError} If `app` is missing, the provider is unsupported, or App Trust was already initialized for the app.
  *
+
  * @example
  * ```ts
- * const appTrust = initializeAppTrust(app, {
- *   provider: new ReCaptchaV3Provider("site-key"),
- * });
+ * const token = await appTrust.getToken();
+ * void token;
  * ```
  */
 export function initializeAppTrust(app: App | undefined, options: AppTrustOptions): AppTrust {
@@ -338,7 +338,7 @@ export async function getToken(appTrustInstance: AppTrust, forceRefresh: boolean
  *
  * @example
  * ```ts
- * import { onTokenChanged } from "fusabase/app-trust";
+ * import { onTokenChanged } from "@fusabase/fusabase-collections/app-trust";
  *
  * const unsubscribe = onTokenChanged(
  *   appTrust,
@@ -356,7 +356,7 @@ export async function getToken(appTrustInstance: AppTrust, forceRefresh: boolean
  * @returns A function that removes the listener.
  * @example
  * ```ts
- * import { onTokenChanged } from "fusabase/app-trust";
+ * import { onTokenChanged } from "@fusabase/fusabase-collections/app-trust";
  * const unsubscribe = onTokenChanged(appTrust, { next: ({ token }) => console.log(token) });
  * unsubscribe();
  * ```
@@ -371,7 +371,7 @@ export function onTokenChanged(appTrustInstance: AppTrust, observer: Partial<Obs
  * @returns A function that removes the listener.
  * @example
  * ```ts
- * import { onTokenChanged } from "fusabase/app-trust";
+ * import { onTokenChanged } from "@fusabase/fusabase-collections/app-trust";
  * const unsubscribe = onTokenChanged(
  *   appTrust,
  *   ({ token }) => console.log(token),

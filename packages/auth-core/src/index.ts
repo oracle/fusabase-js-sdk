@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import type { App } from "../../app/src/public-types.js";
 import { getAuth } from "./internal/core.js";
@@ -106,23 +106,24 @@ function createCredential(input: AuthCoreProviderCredentialInput): AuthCredentia
  *
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * const client = getAuthCore(app);
- * await client.signInWithPassword({ email: "person@example.com", password: "secret" });
+ * await client.signInWithPassword({ email: "maya.chen@example.test", password: process.env.DEMO_ACCOUNT_PASSWORD! });
  * ```
  */
 export class AuthCoreClient {
   private readonly auth: Auth;
 
-  /**
+/**
    * Creates an authentication client bound to an application.
    *
    * @param app - Application that owns the authentication service.
    * @returns The authentication client.
-   * @example
-   * ```ts
-   * const client = new AuthCoreClient(app);
-   * ```
-   */
+ */
   constructor(readonly app: App) {
     this.auth = getAuth(app);
   }
@@ -153,7 +154,7 @@ export class AuthCoreClient {
   /** Creates an account with an email and password. @param input - Email and password for the new account. @returns A credential for the created user. @throws {Error} If the service rejects the credentials.
    * @example
    * ```ts
-   * await client.signUpWithPassword({ email: "person@example.com", password: "secret" });
+   * await client.signUpWithPassword({ email: "maya.chen@example.test", password: process.env.DEMO_ACCOUNT_PASSWORD! });
    * ``` */
   signUpWithPassword(input: AuthCorePasswordInput): Promise<UserCredential> {
     return this.auth.createUserWithEmailAndPassword(input.email, input.password);
@@ -162,7 +163,7 @@ export class AuthCoreClient {
   /** Signs in with an email and password. @param input - Email and password to verify. @returns A credential for the signed-in user. @throws {Error} If the credentials are invalid.
    * @example
    * ```ts
-   * await client.signInWithPassword({ email: "person@example.com", password: "secret" });
+   * await client.signInWithPassword({ email: "maya.chen@example.test", password: process.env.DEMO_ACCOUNT_PASSWORD! });
    * ``` */
   signInWithPassword(input: AuthCorePasswordInput): Promise<UserCredential> {
     return this.auth.signInWithEmailAndPassword(input.email, input.password);
@@ -505,6 +506,11 @@ export class AuthCoreClient {
  * @returns The authentication client.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * const client = getAuthCore(app);
  * ```
  */

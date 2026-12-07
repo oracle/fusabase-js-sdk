@@ -131,7 +131,7 @@ export declare function getDocFromServer<
  *          the aggregate results.
  *
  * @example
- * import { collection, getAggregateFromServer, getOracledb, query, sum, average, where } from "fusabase/oracledb";
+ * import { collection, getAggregateFromServer, getOracledb, query, sum, average, where } from "@fusabase/fusabase-collections/oracledb";
  *
  * const db = getOracledb(app);
  *
@@ -175,7 +175,7 @@ export declare function getAggregateFromServer<AggregateSpecType extends Aggrega
  *          which contains the count result under the alias `count`.
  *
  * @example
- * import { collection, getCountFromServer, getOracledb, query, where } from "fusabase/oracledb";
+ * import { collection, getCountFromServer, getOracledb, query, where } from "@fusabase/fusabase-collections/oracledb";
  *
  * const db = getOracledb(app);
  *

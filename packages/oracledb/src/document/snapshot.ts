@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { DocumentData } from '../types/common.js';
 import { DocumentReference } from './reference.js';
@@ -66,11 +66,12 @@ export class DocumentSnapshot<
  * @param ref - The ref accepted by this operation.
  * @param metadata - The metadata accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { DocumentSnapshot } from "fusabase/oracledb";
- * const result = new DocumentSnapshot({ title: "Example" }, value, { title: "Example" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(
@@ -114,30 +115,25 @@ export class DocumentSnapshot<
   }
 
 /**
- * Executes the exists operation for this public SDK type.
+ * Configures or runs the exists operation.
  *
  * @returns The result produced by `exists`, including any requested data or handle.
- * @example
- * ```ts
- * import { DocumentSnapshot } from "fusabase/oracledb";
- * const result = client.exists();
- * void result;
- * ```
  */
   exists(): boolean {
     return this._data != null;
   }
 
 /**
- * Executes the data operation for this public SDK type.
+ * Configures or runs the data operation.
  *
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `data`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { DocumentSnapshot } from "fusabase/oracledb";
- * const result = client.data(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   data(options?: { serverTimestamps?: 'estimate' | 'previous' | 'none' }): AppModelType | undefined {
@@ -145,16 +141,16 @@ export class DocumentSnapshot<
   }
 
 /**
- * Executes the get operation for this public SDK type.
+ * Configures or runs the get operation.
  *
  * @param fieldPath - The fieldPath accepted by this operation.
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `get`, including any requested data or handle.
  * @example
  * ```ts
- * import { DocumentSnapshot } from "fusabase/oracledb";
- * const result = get("example", value);
- * void result;
+ * import { DocumentSnapshot } from "@fusabase/fusabase-collections/oracledb";
+ * const deliveryStatus = snapshot.get("shipping.status");
+ * void deliveryStatus;
  * ```
  */
   get<K extends keyof AppModelType>(
@@ -196,15 +192,16 @@ export class DocumentSnapshot<
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param snap - The snap accepted by this operation.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { DocumentSnapshot } from "fusabase/oracledb";
- * const result = client.isEqual(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   isEqual(snap: DocumentSnapshot<AppModelType, DbModelType>): boolean {
@@ -264,15 +261,16 @@ export class QueryDocumentSnapshot<
   // }
 
 /**
- * Executes the data operation for this public SDK type.
+ * Configures or runs the data operation.
  *
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `data`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QueryDocumentSnapshot } from "fusabase/oracledb";
- * const result = client.data(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   data(options?: SnapshotOptions): AppModelType {

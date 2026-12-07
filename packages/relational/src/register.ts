@@ -25,7 +25,7 @@
 //-----------------------------------------------------------------------------
 // 
 
-import { Component, _registerComponent } from "../../app/src/index.js";
+import { Component, _registerComponent } from "./internal/runtime/app/index.js";
 import { RelationalDb } from "./relational.js";
 
 export function registerRelational(): void {

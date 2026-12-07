@@ -31,7 +31,7 @@
  *
  * @example
  * ```ts
- * import { FieldPath, getDoc, doc } from 'fusabase/oracledb';
+ * import { FieldPath, getDoc, doc } from '@fusabase/fusabase-collections/oracledb';
  *
  * // Create a FieldPath for a top-level field
  * const topLevel = new FieldPath('username');

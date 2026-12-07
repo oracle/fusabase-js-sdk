@@ -1,4 +1,6 @@
-# @fusabase/ui
+# Fusabase JavaScript SDK
+
+> **Part of Oracle Backend with Firebase APIs.** Install it alongside `@fusabase/fusabase-collections` when your app uses the drop-in sign-in UI. See the [Oracle Backend with Firebase APIs guide](https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-collections/README.md).
 
 ## Introduction
 
@@ -9,7 +11,7 @@ use an existing Fusabase application or Auth instance.
 ## Install
 
 ```bash
-npm install @fusabase/app @fusabase/auth @fusabase/ui
+npm install @fusabase/fusabase-collections @fusabase/ui
 ```
 
 ## Quick start
@@ -22,19 +24,20 @@ new authUI.AuthUI(app).start('#auth-root', { signInOptions: ['password'] });
 
 ## Documentation
 
-- [Oracle Backend for Firebase documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
+- [Oracle Backend with Firebase APIs documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
 
 ## Before you begin
 
 Initialize the application and configure the authentication providers you want
-to offer before mounting the UI into a browser DOM element.
+to offer before mounting the UI into a browser DOM element. This package runs in
+the browser only. Don't import it in server-side code or tests that run in Node.
 
 ## Examples
 
 ### Configure a sign-in screen
 
 ```javascript
-import { EmailAuthProvider, GoogleAuthProvider } from '@fusabase/auth';
+import { EmailAuthProvider, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
 import { authUI } from '@fusabase/ui';
 
 const ui = new authUI.AuthUI(app);

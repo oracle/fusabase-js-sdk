@@ -37,7 +37,7 @@ import { Query } from './query.js';
  *
  * @example
  * ```ts
- * import { count, AggregateField } from 'fusabase/oracledb';
+ * import { count, AggregateField } from '@fusabase/fusabase-collections/oracledb';
  *
  * const countField: AggregateField<number> = count();
  * ```
@@ -84,7 +84,7 @@ export declare class AggregateQuery {
  *
  * @example
  * ```ts
- * import { AggregateQuerySnapshot, count, query, collection } from 'fusabase/oracledb';
+ * import { AggregateQuerySnapshot, count, query, collection } from '@fusabase/fusabase-collections/oracledb';
  *
  * const usersQuery = query(collection(db, 'users'));
  * const aggregateSnapshot: AggregateQuerySnapshot<{ total: ReturnType<typeof count> }> = await getAggregateFromServer(usersQuery, { total: count() });

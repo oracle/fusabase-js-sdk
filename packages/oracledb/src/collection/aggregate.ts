@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { AggregateType, AggregateSpec , DocumentData } from '../types/common.js';
 import { FieldPath } from '../field/path.js';
@@ -46,11 +46,12 @@ export class AggregateField<T = unknown> {
  * @param field - The field accepted by this operation.
  * @param op - The op accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { AggregateField } from "fusabase/oracledb";
- * const result = new AggregateField(value, value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(field: string, op: AggregateType) {
@@ -127,11 +128,12 @@ export class AggregateQuery<AppModelType = DocumentData, DbModelType extends Doc
  * @param q - The q accepted by this operation.
  * @param obj - The obj accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { AggregateQuery } from "fusabase/oracledb";
- * const result = new AggregateQuery(value, value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(q: Query<AppModelType, DbModelType>, obj?: any) {
@@ -152,15 +154,16 @@ export class AggregateQuery<AppModelType = DocumentData, DbModelType extends Doc
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param q - The q accepted by this operation.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { AggregateQuery } from "fusabase/oracledb";
- * const result = client.isEqual(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   isEqual(q: AggregateQuery): boolean {
@@ -221,11 +224,12 @@ export class AggregateQuerySnapshot<
  * @param q - The q accepted by this operation.
  * @param data - The document or request data to write.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { AggregateQuerySnapshot } from "fusabase/oracledb";
- * const result = new AggregateQuerySnapshot(value, { title: "Example" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(
@@ -240,15 +244,9 @@ export class AggregateQuerySnapshot<
   }
 
 /**
- * Executes the data operation for this public SDK type.
+ * Configures or runs the data operation.
  *
  * @returns The result produced by `data`, including any requested data or handle.
- * @example
- * ```ts
- * import { AggregateQuerySnapshot } from "fusabase/oracledb";
- * const result = client.data();
- * void result;
- * ```
  */
   data(): {
     [K in keyof AggregateSpecType]: AggregateSpecType[K] extends AggregateSpec ? number : never;
@@ -257,15 +255,16 @@ export class AggregateQuerySnapshot<
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param snap - The snap accepted by this operation.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { AggregateQuerySnapshot } from "fusabase/oracledb";
- * const result = client.isEqual(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   isEqual(

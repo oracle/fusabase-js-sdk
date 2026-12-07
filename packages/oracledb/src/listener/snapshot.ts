@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 import { oracledbErrorHandler } from "../util/utils.js";
 
 /**
@@ -46,11 +46,12 @@ export class SnapshotMetadata {
  * @param frCache - The frCache accepted by this operation.
  * @param pendingWrites - The pendingWrites accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { SnapshotMetadata } from "fusabase/oracledb";
- * const result = new SnapshotMetadata(false, false);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(frCache: boolean, pendingWrites: boolean) {
@@ -59,15 +60,16 @@ export class SnapshotMetadata {
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param other - The value to compare with this value.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { SnapshotMetadata } from "fusabase/oracledb";
- * const result = new SnapshotMetadata(false, false).isEqual(new SnapshotMetadata(false, false));
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   isEqual(other: SnapshotMetadata): boolean {

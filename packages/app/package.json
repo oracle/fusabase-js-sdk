@@ -2,7 +2,7 @@
   "name": "@fusabase/app",
   "version": "26.3.1",
   "type": "module",
-  "description": "Oracle Backend for Firebase App package",
+  "description": "Oracle Backend with Firebase APIs app package",
   "main": "./dist/index.js",
   "exports": {
     ".": {
@@ -20,6 +20,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "AGENTS.md"
   ]
 }

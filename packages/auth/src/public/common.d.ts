@@ -47,7 +47,7 @@ export function onAuthStateChanged(
 //  *
 //  * Example:
 //  * ```ts
-//  * import { applyActionCode, getAuth } from 'fusabase/auth';
+//  * import { applyActionCode, getAuth } from '@fusabase/fusabase-collections/auth';
 //  *
 //  * const auth = getAuth();
 //  * await applyActionCode(auth, actionCode);

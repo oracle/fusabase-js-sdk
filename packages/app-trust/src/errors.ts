@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 /**
  * Error raised when an application-attestation operation cannot complete.
@@ -45,17 +45,19 @@ export class FusabaseAppTrustError extends Error {
 /** Describes the public `cause` value. */
   override cause?: unknown;
 
-  /**
+/**
    * Creates an attestation-operation error.
    *
    * @param message - Human-readable explanation of the failure.
    * @param opts - Optional status, stable error code, and underlying cause.
    * @returns The error instance.
-   * @example
-   * ```ts
-   * throw new FusabaseAppTrustError("Token request failed", { status: 401 });
-   * ```
-   */
+
+ * @example
+ * ```ts
+ * const token = await appTrust.getToken();
+ * void token;
+ * ```
+ */
   constructor(message: string, opts?: { status?: number; code?: string; cause?: unknown }) {
     super(message);
     this.name = 'FusabaseAppTrustError';

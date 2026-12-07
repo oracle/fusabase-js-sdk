@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { AuthCredential } from './credential.js';
 import { AuthError, authErrorHandler, argCheck, ErrorCode, ErrorCodeMessage, typeStrings } from '../errors.js';
@@ -40,7 +40,7 @@ export interface PhoneAuthCredentialContext {
  *
  * @example
  * ```ts
- * import { OAuthCredential, GoogleAuthProvider } from 'fusabase/auth';
+ * import { OAuthCredential, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
  * const credential = GoogleAuthProvider.credential(idToken);
  * ```
  */
@@ -52,15 +52,9 @@ export class OAuthCredential extends AuthCredential {
   idToken?: string;
 
 /**
- * Executes the toJSON operation for this public SDK type.
+ * Configures or runs the to json operation.
  *
  * @returns The result produced by `toJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { OAuthCredential } from "fusabase/auth";
- * const result = client.toJSON();
- * void result;
- * ```
  */
   toJSON(): { providerId: string; signInMethod: string; accessToken?: string; idToken?: string } {
     const cred = {
@@ -73,16 +67,10 @@ export class OAuthCredential extends AuthCredential {
   }
 
 /**
- * Executes the fromJSON operation for this public SDK type.
+ * Configures or runs the from json operation.
  *
  * @param authCredential - The authCredential accepted by this operation.
  * @returns The result produced by `fromJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { OAuthCredential } from "fusabase/auth";
- * const result = OAuthCredential.fromJSON(value);
- * void result;
- * ```
  */
   static fromJSON(authCredential: string): OAuthCredential {
     argCheck(authCredential, "Invalid object", true, [typeStrings.OBJECT]);
@@ -99,7 +87,7 @@ export class OAuthCredential extends AuthCredential {
  *
  * @example
  * ```ts
- * import { PhoneAuthCredential, PhoneAuthProvider } from 'fusabase/auth';
+ * import { PhoneAuthCredential, PhoneAuthProvider } from '@fusabase/fusabase-collections/auth';
  * const credential = PhoneAuthProvider.credential(verificationId, verificationCode);
  * ```
  */
@@ -123,12 +111,6 @@ export class PhoneAuthCredential extends AuthCredential {
  * @param verificationCode - The verificationCode accepted by this operation.
  * @param context - The context accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { PhoneAuthCredential } from "fusabase/auth";
- * const result = new PhoneAuthCredential(value, value, value);
- * void result;
- * ```
  */
   constructor(verificationId: string, verificationCode: string, context: PhoneAuthCredentialContext = {}) {
     super("phone", "phone");
@@ -140,15 +122,9 @@ export class PhoneAuthCredential extends AuthCredential {
   }
 
 /**
- * Executes the toJSON operation for this public SDK type.
+ * Configures or runs the to json operation.
  *
  * @returns The result produced by `toJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { PhoneAuthCredential } from "fusabase/auth";
- * const result = client.toJSON();
- * void result;
- * ```
  */
   toJSON(): { providerId: string; signInMethod: string; verificationId: string; verificationCode: string } {
     return {
@@ -165,7 +141,7 @@ export class PhoneAuthCredential extends AuthCredential {
  *
  * @example
  * ```ts
- * import { PhoneMultiFactorAssertion, PhoneMultiFactorGenerator } from 'fusabase/auth';
+ * import { PhoneMultiFactorAssertion, PhoneMultiFactorGenerator } from '@fusabase/fusabase-collections/auth';
  * const assertion = PhoneMultiFactorGenerator.assertion(credential);
  * ```
  */
@@ -196,7 +172,7 @@ export class PhoneMultiFactorAssertion implements MultiFactorAssertion {
  *
  * @example
  * ```ts
- * import { TotpMultiFactorAssertion, TotpMultiFactorGenerator } from 'fusabase/auth';
+ * import { TotpMultiFactorAssertion, TotpMultiFactorGenerator } from '@fusabase/fusabase-collections/auth';
  * const assertion = TotpMultiFactorGenerator.assertionForEnrollment(secret);
  * ```
  */

@@ -2,7 +2,7 @@
   "name": "@fusabase/storage",
   "version": "26.3.1",
   "type": "module",
-  "description": "Oracle Backend for Firebase Storage package",
+  "description": "Oracle Backend with Firebase APIs Storage package",
   "main": "./dist/index.js",
   "exports": {
     ".": {
@@ -24,6 +24,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "AGENTS.md"
   ]
 }

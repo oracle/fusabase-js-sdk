@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { EmailAuthCredential, UserCredential } from '../internal/credential.js';
 import { AuthError, ErrorCode, ErrorCodeMessage } from '../errors.js';
@@ -57,12 +57,6 @@ export class GoogleAuthProvider extends AuthProvider {
  * Constructs a GoogleAuthProvider instance with the supplied configuration.
  *
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { GoogleAuthProvider } from "fusabase/auth";
- * const result = new GoogleAuthProvider();
- * void result;
- * ```
  */
   constructor() {
     super(GoogleAuthProvider.PROVIDER_ID);
@@ -71,21 +65,21 @@ export class GoogleAuthProvider extends AuthProvider {
   }
 
   /**
-  * @property 
+  * @property
   */
   get providerName() {
     return GoogleAuthProvider.GOOGLE_SIGN_IN_METHOD;
   }
 
   /**
-  * @property 
+  * @property
   */
   get providerType() {
     return this._providerType;
   }
 
   /**
-  * @property 
+  * @property
   */
   set providerType(type) {
     argCheck(type, "Invalid type", true, [typeStrings.STRING]);
@@ -152,6 +146,11 @@ export class GoogleAuthProvider extends AuthProvider {
      *
      * @example
      * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
      * try {
      *   // Attempt some auth operation that might throw an error
      * } catch (error) {
@@ -166,7 +165,7 @@ export class GoogleAuthProvider extends AuthProvider {
         }
         return null;
     }
-  
+
   /**
      * Adds additional scope to the Google OAuth provider.
      * Scopes allow you to request additional user data from Google, such as profile or email.

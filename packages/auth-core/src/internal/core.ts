@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { App } from '../../../app/src/public-types.js';
 import { Auth } from '../types/auth.js';
@@ -46,7 +46,7 @@ import { _getProvider } from '../../../app/src/index.js';
  *
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
  *
  * const auth = getAuth();
  * ```
@@ -87,7 +87,7 @@ export function getAuth(app?: App): Auth {
  *
  * @example
  * ```ts
- * import { initializeAuth, browserSessionPersistence } from "fusabase/auth";
+ * import { initializeAuth, browserSessionPersistence } from "@fusabase/fusabase-collections/auth";
  *
  * const auth = initializeAuth(app, {
  *   persistence: browserSessionPersistence
@@ -141,21 +141,6 @@ export function initializeAuth(
  * This can be used to delay the resolution of the new auth state until the
  * callback completes (e.g., awaiting async initialization).
  *
- * @example
- * ```ts
- * import { beforeAuthStateChanged, getAuth } from 'fusabase/auth';
- *
- * const auth = getAuth();
- * const unsubscribe = beforeAuthStateChanged(auth, async (user) => {
- *   if (user) {
- *     // Perform setup before the new user is fully set
- *     await loadUserProfile(user.uid);
- *   }
- * });
- *
- * // Later, to remove the listener:
- * unsubscribe();
- * ```
  *
  * @param auth - The Auth instance.
  * @param callback - A function invoked before a new `User` is set. May return
@@ -179,17 +164,11 @@ export function beforeAuthStateChanged(
 
 
 /**
- * Executes the setPersistence operation for this public SDK type.
+ * Configures or runs the set persistence operation.
  *
  * @param auth - The Auth instance for this operation.
  * @param persistence - The persistence accepted by this operation.
  * @returns The result produced by `setPersistence`, including any requested data or handle.
- * @example
- * ```ts
- * import { setPersistence } from "fusabase/auth";
- * const result = setPersistence(value, value);
- * void result;
- * ```
  */
 export function setPersistence(
   auth: Auth,
@@ -208,7 +187,7 @@ export function setPersistence(
  *
  * @example
  * ```ts
- * import { getAuth, validatePassword } from 'fusabase/auth';
+ * import { getAuth, validatePassword } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * const validation = await validatePassword(auth, 'MyStrongPass123!');

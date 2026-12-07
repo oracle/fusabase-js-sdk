@@ -34,8 +34,12 @@ import {
   RelationalDatabaseError,
   clearIndexedDbPersistence,
   disableNetwork,
+  enableOffline,
   enableNetwork,
   enableMemoryPersistence,
+  isOfflineEnabled,
+  shutdownOffline,
+  waitForPendingWrites,
 } from "fusabase/fusabase-relational";
 import { clientConfig, ordsHost, testAppConfig } from "./test_config.js";
 
@@ -193,6 +197,126 @@ describe("Relational database unit tests", function () {
     });
     await clearIndexedDbPersistence(relational);
     await enableNetwork(relational);
+  });
+
+  it("cleans up a failed IndexedDB attempt so memory persistence can be enabled immediately", async function () {
+    await shutdownOffline(relational);
+    const originalIndexedDb = globalThis.indexedDB;
+    try {
+      // Simulate Node.js, SSR, or a browser context where IndexedDB is blocked.
+      delete globalThis.indexedDB;
+      let failure;
+      try {
+        await enableOffline(relational, { relations: { users_1: { primaryKey: ["UUID"] } } });
+      } catch (error) {
+        failure = error;
+      }
+      expect(failure?.code).to.equal("unimplemented");
+      expect(isOfflineEnabled(relational)).to.equal(false);
+
+      await enableMemoryPersistence(relational, { relations: { users_1: { primaryKey: ["UUID"] } } });
+      expect(isOfflineEnabled(relational)).to.equal(true);
+
+      enqueue({ items: [{ UUID: 1, NAME: "remote-row", AGE: 23 }] });
+      const result = await relational.from("users_1").select("UUID,NAME,AGE");
+      expect(result.offline).to.deep.equal({ fromCache: false, hasPendingWrites: false });
+    } finally {
+      if (originalIndexedDb === undefined) delete globalThis.indexedDB;
+      else globalThis.indexedDB = originalIndexedDb;
+      await shutdownOffline(relational);
+    }
+    expect(isOfflineEnabled(relational)).to.equal(false);
+  });
+
+  it("rejects an unfiltered offline update without changing cached rows", async function () {
+    await enableMemoryPersistence(relational, {
+      relations: { users_1: { primaryKey: ["UUID"] } },
+    });
+    try {
+      enqueue({
+        items: [
+          { UUID: 1, NAME: "first", AGE: 21 },
+          { UUID: 2, NAME: "second", AGE: 22 },
+        ],
+      });
+      await relational.from("users_1").select("uuid,name,age");
+      await disableNetwork(relational);
+
+      const updated = await relational.from("users_1").update({ AGE: 99 });
+      expect(updated).to.include({ data: null, count: null, status: 400, statusText: "Bad Request" });
+      expect(updated.error).to.include({ code: "missing-filter", status: 400 });
+      expect(updated.offline).to.equal(undefined);
+
+      // ORDS returns unquoted Oracle columns as uppercase, while callers use
+      // their normal lowercase SQL spelling. Cached filtering must support it.
+      const cached = await relational.from("users_1").select("uuid,name,age").fromCache({ requireComplete: true });
+      expect(cached.data).to.deep.equal([
+        { uuid: 1, name: "first", age: 21 },
+        { uuid: 2, name: "second", age: 22 },
+      ]);
+      expect(cached.offline).to.deep.equal({ fromCache: true, hasPendingWrites: false });
+    } finally {
+      await shutdownOffline(relational);
+    }
+  });
+
+  it("continues replay after a rejected write and reports that failure to waitForPendingWrites", async function () {
+    await enableMemoryPersistence(relational, {
+      relations: { widgets: { primaryKey: ["id"] } },
+    });
+    try {
+      await clearIndexedDbPersistence(relational);
+      await disableNetwork(relational);
+      await relational.from("widgets").insert({ id: 1, name: "Bolt" });
+      await relational.from("widgets").insert({ id: 20, name: "Washer" });
+
+      enqueue({ message: "widget 1 already exists" }, 409, "Conflict");
+      enqueue({ success: true });
+      await enableNetwork(relational);
+      expect(requests).to.have.length(2);
+
+      let replayError;
+      try {
+        await waitForPendingWrites(relational);
+      } catch (error) {
+        replayError = error;
+      }
+      expect(replayError).to.include({ status: 409 });
+      expect(replayError.message).to.equal("widget 1 already exists");
+      expect(requests.map(request => request.body.rows[0].id)).to.deep.equal([1, 20]);
+
+      // The failed batch has already been reported; the successful later write
+      // must not leave a pending-write waiter blocked.
+      await waitForPendingWrites(relational);
+    } finally {
+      await shutdownOffline(relational);
+    }
+  });
+
+  it("throws an online server rejection instead of queueing it when throwOnError is used", async function () {
+    await enableMemoryPersistence(relational, {
+      relations: { widgets: { primaryKey: ["id"] } },
+    });
+    try {
+      await clearIndexedDbPersistence(relational);
+      enqueue({ message: "widget 1 already exists" }, 409, "Conflict");
+
+      let insertError;
+      try {
+        await relational.from("widgets").insert({ id: 1, name: "Bolt" }).throwOnError();
+      } catch (error) {
+        insertError = error;
+      }
+      expect(insertError).to.include({ status: 409 });
+      expect(insertError.message).to.equal("widget 1 already exists");
+      expect(requests).to.have.length(1);
+
+      // The rejected HTTP request was not queued, so there is nothing to wait
+      // for and no later replay can silently discard it.
+      await waitForPendingWrites(relational);
+    } finally {
+      await shutdownOffline(relational);
+    }
   });
 
   it("bypasses offline handling for relations omitted from the offline configuration", async function () {
@@ -360,7 +484,12 @@ describe("Relational database unit tests", function () {
                 {
                   table: "items",
                   joinType: "left",
-                  relationCount: true,
+                  projection: {
+                    all: false,
+                    columns: [],
+                    aggregates: [{ function: "count", alias: "count" }],
+                    relations: [],
+                  },
                 },
               ],
             },
@@ -459,6 +588,62 @@ describe("Relational database unit tests", function () {
     expect(requests[1].body.onConflict).to.equal("id");
   });
 
+  it("returns exact counts and rejects unsupported count preferences", async function () {
+    enqueue({ items: [{ id: 1 }] });
+    enqueue({ data: [{ __fusabase_exact_count: 2 }] });
+    const selected = await table("countries").select("*", { count: "exact" }).limit(1);
+    expect(selected.count).to.equal(2);
+    expect(selected.data).to.deep.equal([{ id: 1 }]);
+    expect(requests).to.have.length(2);
+    expect(requests[1].body.projection.aggregates).to.deep.equal([
+      { function: "count", alias: "__fusabase_exact_count" },
+    ]);
+    expect(requests[1].body.qbe).to.equal(undefined);
+
+    const planned = await table("countries").insert([{ id: 1 }, { id: 2 }], { count: "planned" });
+    expect(planned).to.include({ data: null, count: null, status: 400, statusText: "Bad Request" });
+    expect(planned.error).to.include({ code: "unsupported-count-preference" });
+
+    const estimated = await table("countries").update({ name: "Rohan" }, { count: "estimated" }).eq("id", 1);
+    expect(estimated).to.include({ data: null, count: null, status: 400, statusText: "Bad Request" });
+    expect(estimated.error).to.include({ code: "unsupported-count-preference" });
+
+    enqueue({ success: true });
+    const inserted = await table("countries").insert([{ id: 1 }, { id: 2 }], { count: "exact" });
+    expect(inserted.count).to.equal(2);
+
+    enqueue({ success: true, rowsUpdated: 3 });
+    const updated = await table("countries").update({ name: "Rohan" }, { count: "exact" }).eq("id", 1);
+    expect(updated.count).to.equal(3);
+
+    enqueue({ success: true, rowsMerged: 4 });
+    const upserted = await table("countries").upsert({ id: 1, name: "Gondor" }, { count: "exact" });
+    expect(upserted.count).to.equal(4);
+
+    enqueue({ success: true, rowsDeleted: 5 });
+    const deleted = await table("countries").delete({ count: "exact" }).eq("id", 1);
+    expect(deleted.count).to.equal(5);
+  });
+
+  it("uses only the count aggregate for a head exact count", async function () {
+    enqueue({ data: [{ __fusabase_exact_count: 2 }] });
+
+    const result = await table("countries")
+      .select("id,name", { head: true, count: "exact" })
+      .limit(1);
+
+    expect(result).to.include({ data: null, error: null, count: 2, status: 200 });
+    expect(requests).to.have.length(1);
+    expect(requests[0].body).to.deep.equal({
+      projection: {
+        all: false,
+        columns: [],
+        aggregates: [{ function: "count", alias: "__fusabase_exact_count" }],
+        relations: [],
+      },
+    });
+  });
+
   it("builds update and delete requests with QBE filters", async function () {
     await table("countries")
       .update({ name: "Rohan" })
@@ -502,7 +687,7 @@ describe("Relational database unit tests", function () {
     });
   });
 
-  it("normalizes items, data, and Data responses and supports maybeSingle", async function () {
+  it("normalizes items, data, and Data responses and enforces single-row modifiers", async function () {
     enqueue({ items: [{ id: 7, name: "Leia" }] });
     const itemResponse = await table().select("*").maybeSingle();
 
@@ -519,6 +704,16 @@ describe("Relational database unit tests", function () {
 
     enqueue({ Data: [{ id: 9, name: "Luke" }] });
     expect((await table().select("*").maybeSingle()).data).to.deep.equal({ id: 9, name: "Luke" });
+
+    enqueue({ items: [] });
+    const noSingleRow = await table().select("*").single();
+    expect(noSingleRow).to.include({ data: null, status: 406, statusText: "Not Acceptable" });
+    expect(noSingleRow.error).to.include({ code: "PGRST116" });
+
+    enqueue({ items: [{ id: 1 }, { id: 2 }] });
+    const tooManyMaybeRows = await table().select("*").maybeSingle();
+    expect(tooManyMaybeRows).to.include({ data: null, status: 406, statusText: "Not Acceptable" });
+    expect(tooManyMaybeRows.error).to.include({ code: "PGRST116" });
   });
 
   it("returns structured database errors", async function () {
@@ -805,6 +1000,21 @@ describe("Relational database unit tests", function () {
     }
   });
 
+  it("rejects upload upsert false before it can replace an existing object", async function () {
+    const result = await relational.storage
+      .from("reports")
+      .upload("existing.txt", "replacement", { upsert: false });
+
+    expect(result.data).to.equal(null);
+    expect(result.error).to.include({
+      name: "RelationalStorageError",
+      status: 400,
+      code: "unsupported-upsert-option",
+    });
+    expect(result.error?.message).to.contain("upsert: false is not supported");
+    expect(requests).to.have.length(0);
+  });
+
   it("exercises every non-MFA authentication method through the relational facade", async function () {
     const user = {
       uid: "user-1",
@@ -817,24 +1027,29 @@ describe("Relational database unit tests", function () {
       emailVerified: true,
       refreshToken: "refresh-token",
       metadata: { creationTime: "2026-01-01T00:00:00.000Z", lastSignInTime: "2026-01-01T00:00:00.000Z" },
-      getIdToken: async () => "access-token",
+      getIdToken: async forceRefresh => {
+        if (forceRefresh) idTokenListener?.(core.currentUser);
+        return "access-token";
+      },
       getIdTokenResult: async () => ({ expirationTime: Math.floor(Date.now() / 1000) + 3600, claims: { role: "tester" } }),
     };
     let authListener = null;
+    let idTokenListener = null;
     const core = {
       currentUser: user,
       authStateReady: async () => {},
-      signUpWithPassword: async () => ({ user }),
-      signInWithPassword: async () => ({ user }),
+      signUpWithPassword: async () => { core.currentUser = user; authListener?.(user); idTokenListener?.(user); return { user }; },
+      signInWithPassword: async () => { core.currentUser = user; authListener?.(user); idTokenListener?.(user); return { user }; },
       signInWithProviderCredential: async () => ({ user }),
       signInWithProviderPopup: async () => ({ user }),
       signInWithProviderRedirect: async () => {},
-      reload: async () => {},
-      updateProfile: async (_user, values) => { user.displayName = values.displayName; },
+      reload: async () => { authListener?.(core.currentUser); idTokenListener?.(core.currentUser); },
+      updateProfile: async (_user, values) => { user.displayName = values.displayName; authListener?.(core.currentUser); idTokenListener?.(core.currentUser); },
       updatePassword: async () => {},
-      setSession: async () => ({ user }),
-      signOut: async () => { core.currentUser = null; authListener?.(null); },
+      setSession: async () => { core.currentUser = user; authListener?.(user); idTokenListener?.(user); return { user }; },
+      signOut: async () => { core.currentUser = null; authListener?.(null); idTokenListener?.(null); },
       onAuthStateChanged: callback => { authListener = callback; callback(core.currentUser); return () => { authListener = null; }; },
+      onIdTokenChanged: callback => { idTokenListener = callback; callback(core.currentUser); return () => { idTokenListener = null; }; },
       sendPasswordResetEmail: async () => {},
       verifyPasswordResetCode: async () => {},
       sendEmailVerification: async () => {},
@@ -863,6 +1078,14 @@ describe("Relational database unit tests", function () {
 
     const events = [];
     const subscription = relational.auth.onAuthStateChange((event) => events.push(event));
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(events).to.deep.equal(["INITIAL_SESSION"]);
+    events.length = 0;
+    await relational.auth.signInWithPassword({ email: user.email, password: "password" });
+    await relational.auth.getUser();
+    await relational.auth.updateUser({ data: { full_name: "Changed Again" } });
+    await relational.auth.refreshSession();
+    await relational.auth.signUp({ email: user.email, password: "password", options: { data: { full_name: "New User" } } });
     expect((await relational.auth.resetPasswordForEmail(user.email)).error).to.equal(null);
     expect((await relational.auth.verifyOtp({ type: "recovery", token: "recovery-token" })).error).to.equal(null);
     expect((await relational.auth.resend({ type: "signup", email: user.email })).error).to.equal(null);
@@ -873,9 +1096,14 @@ describe("Relational database unit tests", function () {
     expect((await relational.auth.signInWithOtp()).error?.code).to.equal("unsupported");
     expect((await relational.auth.signInWithSSO()).error?.code).to.equal("unsupported");
     expect((await relational.auth.signOut()).error).to.equal(null);
+    await new Promise(resolve => setTimeout(resolve, 0));
     subscription.data.subscription.unsubscribe();
     await relational.auth.dispose();
-    expect(events).to.include("INITIAL_SESSION");
+    expect(events).to.include("PASSWORD_RECOVERY");
+    expect(events).to.include("SIGNED_OUT");
+    expect(events).to.include("TOKEN_REFRESHED");
+    expect(events.filter(event => event === "SIGNED_IN")).to.have.length(2);
+    expect(events.filter(event => event === "USER_UPDATED")).to.have.length(1);
   });
 
   it("exercises every App Trust client method", async function () {

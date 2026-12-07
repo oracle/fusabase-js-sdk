@@ -37,8 +37,8 @@ import { App } from "fusabase/app";
  *
  * @example
  * ```ts
- * import { initializeApp } from "fusabase/app";
- * import { getOracledb, collection, getDocs } from "fusabase/oracledb";
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getOracledb, collection, getDocs } from "@fusabase/fusabase-collections/oracledb";
  *
  * const app = initializeApp({ projectId: "my-project-id" });
  * const db = getOracledb(app);

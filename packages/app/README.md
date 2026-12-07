@@ -1,10 +1,12 @@
-# @fusabase/app
+# Fusabase JavaScript SDK
+
+> **Part of Oracle Backend with Firebase APIs.** Most apps install `@fusabase/fusabase-collections` and import from `@fusabase/fusabase-collections/app`. See the [Oracle Backend with Firebase APIs guide](https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-collections/README.md).
 
 ## Introduction
 
 `@fusabase/app` initializes and manages an Oracle Backend with Firebase APIs
-(Fusabase) application. Initialize an app before using Firebase-compatible Auth,
-OracleDB, Storage, App Trust, or UI packages.
+(Fusabase) application. Initialize an app before using the Auth, OracleDB,
+Storage, App Trust, or UI packages.
 
 ## Install
 
@@ -22,13 +24,13 @@ const app = initializeApp({ ...config, backend_type: 'COLLECTION' });
 
 ## Documentation
 
-- [Oracle Backend for Firebase documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
+- [Oracle Backend with Firebase APIs documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
 
 ## Before you begin
 
 Use the configuration generated for your Fusabase application. The `ords_host`
-value must include the ORDS path and trailing slash. Use `COLLECTION` for the
-Firebase-compatible service family.
+value must include the ORDS path and trailing slash. Use `COLLECTION` for
+Oracle Backend with Firebase APIs.
 
 ## Examples
 
@@ -64,4 +66,4 @@ console.log(getApps().map((instance) => instance.name));
 await deleteApp(app);
 ```
 
-See the [root README](../../README.md) for related Firebase-compatible packages.
+See the [Oracle Backend with Firebase APIs guide](https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-collections/README.md) for the other modules.
