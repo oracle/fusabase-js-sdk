@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { EmailAuthCredential, UserCredential } from '../internal/credential.js';
 import { AuthError, ErrorCode, ErrorCodeMessage } from '../errors.js';
@@ -60,10 +60,9 @@ export class FacebookAuthProvider extends AuthProvider {
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { FacebookAuthProvider } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const provider = new FacebookAuthProvider();
  * ```
  */
   constructor() {
@@ -73,21 +72,21 @@ export class FacebookAuthProvider extends AuthProvider {
   }
 
   /**
-  * @property 
+  * @property
   */
   get providerName() {
     return FacebookAuthProvider.FACEBOOK_SIGN_IN_METHOD;
   }
 
   /**
-  * @property 
+  * @property
   */
   get providerType() {
     return this._providerType;
   }
 
   /**
-  * @property 
+  * @property
   */
   set providerType(type) {
     argCheck(type, "Invalid type", true, [typeStrings.STRING]);
@@ -95,7 +94,7 @@ export class FacebookAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credential operation for this public SDK type.
+ * Configures or runs the credential operation.
  *
  * @param idToken - Optional identity token supplied by the provider.
  * @param accessToken - Optional OAuth access token supplied by the provider.
@@ -103,10 +102,9 @@ export class FacebookAuthProvider extends AuthProvider {
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { FacebookAuthProvider } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const credential = FacebookAuthProvider.credential(undefined, "access-token");
  * ```
  */
   static credential(idToken?: string, accessToken?: string) {
@@ -156,6 +154,11 @@ export class FacebookAuthProvider extends AuthProvider {
      *
      * @example
      * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
      * try {
      *   // Attempt some auth operation that might throw an error
      * } catch (error) {

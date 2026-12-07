@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { User } from './user.js';
 import { Persistence } from './types/persistence.js';
@@ -68,6 +68,11 @@ import { _getProvider } from '../../app/src/index.js';
  *
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * const unsubscribe = onAuthStateChanged(auth, (user) => {
  *   console.log('Auth state changed:', user);
  * });
@@ -83,7 +88,7 @@ export type Unsubscribe = () => void;
  * ```ts
  * // `SignInMethod` is an internal implementation detail. Use the public
  * // email/password sign-in API instead.
- * import { signInWithEmailAndPassword } from "fusabase/auth";
+ * import { signInWithEmailAndPassword } from "@fusabase/fusabase-collections/auth";
  * await signInWithEmailAndPassword(auth, "person@example.com", "password");
  * ```
  */
@@ -226,7 +231,7 @@ type AuthConfig = {
  *
  * @example
  * ```ts
- * import { getAuth, signInWithEmailAndPassword } from "fusabase/auth";
+ * import { getAuth, signInWithEmailAndPassword } from "@fusabase/fusabase-collections/auth";
  * const auth = getAuth(app);
  * await signInWithEmailAndPassword(auth, "user@example.com", "password");
  * ```
@@ -303,9 +308,8 @@ export class Auth {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = new Auth(value, value);
- * void result;
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ * const auth = getAuth(app);
  * ```
  */
   constructor(app: any, config?: AuthConfig) {
@@ -327,7 +331,7 @@ export class Auth {
 
     // else if (this.intConfig.authType === "base_s" || this.intConfig.authType === "ldap_s") {
     //   this.authHelper = new ONPREMSRPAuthHelper(this.intConfig as ONPREMSRPConfig, app.logLevel);
-    // } 
+    // }
     this.authHelper = this.intConfig.authType === "idcs"
       ? new IDCSAuthHelper(this.intConfig as IDCSConfig, app.logLevel, new URL(this.app.options.ordsHost).origin)
       : new ONPREMAuthHelper(this.intConfig as ONPREMConfig, app.logLevel, new URL(this.app.options.ordsHost).origin);
@@ -360,7 +364,7 @@ export class Auth {
           await this.signOutWithoutTrigger();
         }
         persistenceManager.persistence = new BrowserLocalPersistence();
-        
+
         let tokens = await persistenceManager.persistence._get(this.TOKEN_KEY);
         if (!tokens) return;
         tokens = this.tokensParse(tokens);
@@ -397,7 +401,7 @@ export class Auth {
         if (this.persistenceUserManager) {
           this.persistenceUserManager.persistence = new BrowserSessionPersistence();
         }
-        
+
         tokens = window.sessionStorage.getItem(this.TOKEN_KEY);
       }
       if (tokens != null) {
@@ -431,7 +435,7 @@ export class Auth {
         if (this.persistenceUserManager) {
           this.persistenceUserManager.persistence = p;
         }
-        
+
         if (this.persistenceUserManager && this.persistenceUserManager.persistence._isAvailable()) break;
       }
 
@@ -469,15 +473,9 @@ export class Auth {
   }
 
 /**
- * Executes the authStateReady operation for this public SDK type.
+ * Configures or runs the auth state ready operation.
  *
  * @returns The result produced by `authStateReady`, including any requested data or handle.
- * @example
- * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = client.authStateReady();
- * void result;
- * ```
  */
   async authStateReady(): Promise<unknown> {
     return this.promise;
@@ -564,7 +562,7 @@ export class Auth {
       });
     }
 
-    
+
   }
 
   /**
@@ -608,7 +606,7 @@ export class Auth {
       if (!this.authHelper) {
         throw new Error("Uninitialized auth");
       }
-      
+
       await this.authHelper.registerUser(email, password, "");
 
       response = await this.signInWithEmailAndPassword(email, password);
@@ -742,15 +740,14 @@ export class Auth {
 
 
 /**
- * Executes the setPersistence operation for this public SDK type.
+ * Configures or runs the set persistence operation.
  *
  * @param persistence - The persistence accepted by this operation.
  * @returns The result produced by `setPersistence`, including any requested data or handle.
  * @example
  * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = client.setPersistence(value);
- * void result;
+ * import { browserLocalPersistence, setPersistence } from "@fusabase/fusabase-collections/auth";
+ * await setPersistence(auth, browserLocalPersistence);
  * ```
  */
   async setPersistence(persistence: Persistence): Promise<void> {
@@ -805,7 +802,7 @@ export class Auth {
      } else if (userDetails["idp_name"].startsWith("saml_")) {
            credential = SAMLAuthProvider.credential(tokens.access_token.token);
      } else if (userDetails["idp_name"].startsWith("idcs")) {
-       credential = IDCSAuthProvider.credential(undefined, tokens.access_token.token);   
+       credential = IDCSAuthProvider.credential(undefined, tokens.access_token.token);
      }
     }
     //const credential = EmailAuthProvider.credential();
@@ -910,7 +907,7 @@ export class Auth {
      } else if (userDetails["idp_name"].startsWith("saml_")) {
            credential = SAMLAuthProvider.credential(tokens.access_token.token);
      } else if (userDetails["idp_name"].startsWith("idcs")) {
-       credential = IDCSAuthProvider.credential(undefined, tokens.access_token.token);   
+       credential = IDCSAuthProvider.credential(undefined, tokens.access_token.token);
      }
     }
     const userCred = new UserCredential(user, credential ?? EmailAuthProvider.credential("", ""));
@@ -930,7 +927,7 @@ export class Auth {
         if (this.resolve) {
           this.resolve();
         }
-        
+
         return null;
       }
     } else {
@@ -939,7 +936,7 @@ export class Auth {
     if (this.resolve) {
       this.resolve();
     }
-    
+
     return userCred;
   }
 
@@ -948,15 +945,15 @@ export class Auth {
    * @property {Function} signInWithPopup
    * async method to sign in using popup.
    * @param {object} provider
-   * @returns {Promise<UserCredential>} 
+   * @returns {Promise<UserCredential>}
    */
   /**
    * @internal
    */
   async signInWithPopup(provider: AuthProvider): Promise<UserCredential> {
-    if (!(provider instanceof GoogleAuthProvider || 
+    if (!(provider instanceof GoogleAuthProvider ||
       provider instanceof FacebookAuthProvider ||
-      provider instanceof GithubAuthProvider || 
+      provider instanceof GithubAuthProvider ||
       provider instanceof SAMLAuthProvider ||
       provider instanceof OAuthProvider ||
       provider instanceof IDCSAuthProvider
@@ -1233,19 +1230,19 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
     if (typeof window !== "undefined") {
       const flow = loadRedirectFlow(this.app);
       if (!flow) return null;
-      
+
       try {
         if (!this.authHelper) {
           throw new Error("Auth helper is not initialized");
         }
-        
+
         const provider = this.getProvider(flow.providerId);
-          
+
         const parsedUrl = new URL(window.location.href);
         const params = parsedUrl.searchParams;
-    
+
         const code = params.get("code");
-    
+
         if (code && this.authHelper) {
           const data = await this.authHelper.getRedirectCredentials(code, "", flow.codeVerifier);
           if (isMfaRequiredResponse(data)) {
@@ -1280,7 +1277,7 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
             return await this.currentUser.linkWithCredential(newCreds);
           }
           }
-          
+
           const tokensObj = {
             authnToken: null,
             tokens: {
@@ -1291,7 +1288,7 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
           }
           const tokens = tokensObj.tokens;
           const authnToken = tokensObj.authnToken;
-      
+
           const userDetails = await this.authHelper.getUserDetails(
             tokens.access_token
           );
@@ -1331,18 +1328,18 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
           }
           finally {
         clearRedirectFlow(this.app);
-        
+
         // Clean the URL
         const url = new URL(window.location.href);
         url.searchParams.delete('code');
         window.history.replaceState({}, document.title, url.toString());
-    
+
       }
     } else {
       throw new AuthError(ErrorCodeMessage.SERVER_ERROR, getErrorMessage('INVALID_PARAM', 'window (not defined)'));
     }
   }
-  
+
 
 //   // check this (not implemented)
 //   /**
@@ -1356,7 +1353,7 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
 
 
 /**
- * Executes the onIdTokenChanged operation for this public SDK type.
+ * Configures or runs the on id token changed operation.
  *
  * @param observer - Observer callbacks for next, error, and completion events.
  * @param error - The authentication or service error to inspect.
@@ -1364,9 +1361,8 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
  * @returns The result produced by `onIdTokenChanged`, including any requested data or handle.
  * @example
  * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = client.onIdTokenChanged(value, new Error("example"), value);
- * void result;
+ * import { onIdTokenChanged } from "@fusabase/fusabase-collections/auth";
+ * const unsubscribe = onIdTokenChanged(auth, user => console.log(user?.uid));
  * ```
  */
   onIdTokenChanged(observer: ((user: User | null) => void),
@@ -1450,15 +1446,14 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
   }
 
 /**
- * Executes the executeBeforeAuthStateChanged operation for this public SDK type.
+ * Configures or runs the execute before auth state changed operation.
  *
  * @param user - The user accepted by this operation.
  * @returns The result produced by `executeBeforeAuthStateChanged`, including any requested data or handle.
  * @example
  * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = client.executeBeforeAuthStateChanged(value);
- * void result;
+ * import { beforeAuthStateChanged } from "@fusabase/fusabase-collections/auth";
+ * const unsubscribe = beforeAuthStateChanged(auth, async user => { console.log(user?.uid); });
  * ```
  */
   async executeBeforeAuthStateChanged(user: User | null): Promise<void> {
@@ -1549,15 +1544,9 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
   }
 
 /**
- * Executes the signOut operation for this public SDK type.
+ * Configures or runs the sign out operation.
  *
  * @returns The result produced by `signOut`, including any requested data or handle.
- * @example
- * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = client.signOut();
- * void result;
- * ```
  */
   async signOut(): Promise<void> {
     const idTokenHint = this.idTokenHint;
@@ -1633,16 +1622,15 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
   }
 
 /**
- * Executes the updateCurrentUser operation for this public SDK type.
+ * Configures or runs the update current user operation.
  *
  * @param user - The user accepted by this operation.
  * @param guardAlreadyRun - The guardAlreadyRun accepted by this operation.
  * @returns The result produced by `updateCurrentUser`, including any requested data or handle.
  * @example
  * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = client.updateCurrentUser(value, value);
- * void result;
+ * import { updateCurrentUser } from "@fusabase/fusabase-collections/auth";
+ * await updateCurrentUser(auth, user);
  * ```
  */
   async updateCurrentUser(user: User | null, guardAlreadyRun = false): Promise<void> {
@@ -1676,31 +1664,24 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
   }
 
 /**
- * Executes the useDeviceLanguage operation for this public SDK type.
+ * Configures or runs the use device language operation.
  *
  * @returns The result produced by `useDeviceLanguage`, including any requested data or handle.
- * @example
- * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = client.useDeviceLanguage();
- * void result;
- * ```
  */
   useDeviceLanguage(): void {
     throw new AuthError(ErrorCodeMessage.NOT_IMPLEMENT, getErrorMessage('METHOD_NOT_IMPLEMENTED'));
   }
 
 /**
- * Executes the beforeAuthStateChanged operation for this public SDK type.
+ * Configures or runs the before auth state changed operation.
  *
  * @param callback - The callback invoked when the operation produces a result.
  * @param onAbort - The onAbort accepted by this operation.
  * @returns The result produced by `beforeAuthStateChanged`, including any requested data or handle.
  * @example
  * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = client.beforeAuthStateChanged(value, value);
- * void result;
+ * import { beforeAuthStateChanged } from "@fusabase/fusabase-collections/auth";
+ * const unsubscribe = beforeAuthStateChanged(auth, async user => { console.log(user?.uid); });
  * ```
  */
   beforeAuthStateChanged(
@@ -1720,7 +1701,7 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
   }
 
 /**
- * Executes the onAuthStateChanged operation for this public SDK type.
+ * Configures or runs the on auth state changed operation.
  *
  * @param observer - Observer callbacks for next, error, and completion events.
  * @param error - The authentication or service error to inspect.
@@ -1728,9 +1709,8 @@ async signInWithRedirect(provider: AuthProvider): Promise<never> {
  * @returns The result produced by `onAuthStateChanged`, including any requested data or handle.
  * @example
  * ```ts
- * import { Auth } from "fusabase/auth";
- * const result = client.onAuthStateChanged(value, new Error("example"), value);
- * void result;
+ * import { onAuthStateChanged } from "@fusabase/fusabase-collections/auth";
+ * const unsubscribe = onAuthStateChanged(auth, user => console.log(user?.uid));
  * ```
  */
   onAuthStateChanged(
@@ -1866,6 +1846,11 @@ export interface EmulatorConfig {
  *
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * const errorMap: AuthErrorMap = {
  *   'auth/invalid-email': 'The email address is not valid.',
  *   'auth/user-not-found': 'No user found with this email.'

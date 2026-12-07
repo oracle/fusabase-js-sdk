@@ -47,11 +47,12 @@ export class ListResult {
  *
  * @param data - The document or request data to write.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { ListResult } from "fusabase/storage";
- * const result = new ListResult({ title: "Example" });
- * void result;
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
   constructor(data: { items: any[]; prefixes: any[]; nextPageToken: string | null }) {

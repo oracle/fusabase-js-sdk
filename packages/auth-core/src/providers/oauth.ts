@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { UserCredential } from '../internal/credential.js';
 import { AuthError, ErrorCode, ErrorCodeMessage } from '../errors.js';
@@ -57,12 +57,6 @@ export class OAuthProvider extends AuthProvider {
  *
  * @param providerId - The provider identifier.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { OAuthProvider } from "fusabase/auth";
- * const result = new OAuthProvider("example-provider");
- * void result;
- * ```
  */
   constructor(providerId: string) {
     // Input Sanitation
@@ -77,24 +71,18 @@ export class OAuthProvider extends AuthProvider {
   }
 
   /**
-  * @property 
+  * @property
   */
   get providerName() {
     return this.providerId;
   }
 
 /**
- * Executes the credential operation for this public SDK type.
+ * Configures or runs the credential operation.
  *
  * @param idToken - Optional identity token supplied by the provider.
  * @param accessToken - Optional OAuth access token supplied by the provider.
  * @returns The result produced by `credential`, including any requested data or handle.
- * @example
- * ```ts
- * import { OAuthProvider } from "fusabase/auth";
- * const result = OAuthProvider.credential("token", "token");
- * void result;
- * ```
  */
   static credential(idToken?: string, accessToken?: string): OAuthCredential {
     if (!idToken && !accessToken) {
@@ -109,16 +97,10 @@ export class OAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credentialFromError operation for this public SDK type.
+ * Configures or runs the credential from error operation.
  *
  * @param error - The authentication or service error to inspect.
  * @returns The result produced by `credentialFromError`, including any requested data or handle.
- * @example
- * ```ts
- * import { OAuthProvider } from "fusabase/auth";
- * const result = OAuthProvider.credentialFromError(new Error("example"));
- * void result;
- * ```
  */
   static credentialFromError(error: AuthError): OAuthCredential | null {
     if (!(error instanceof AuthError)) {
@@ -128,16 +110,10 @@ export class OAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credentialFromResult operation for this public SDK type.
+ * Configures or runs the credential from result operation.
  *
  * @param userCredential - The credential result returned by a completed sign-in flow.
  * @returns The result produced by `credentialFromResult`, including any requested data or handle.
- * @example
- * ```ts
- * import { OAuthProvider } from "fusabase/auth";
- * const result = OAuthProvider.credentialFromResult(value);
- * void result;
- * ```
  */
   static credentialFromResult(userCredential: UserCredential): OAuthCredential | null {
     if (!(userCredential instanceof UserCredential)) {
@@ -148,16 +124,10 @@ export class OAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the addScope operation for this public SDK type.
+ * Configures or runs the add scope operation.
  *
  * @param scope - An OAuth scope to request.
  * @returns The result produced by `addScope`, including any requested data or handle.
- * @example
- * ```ts
- * import { OAuthProvider } from "fusabase/auth";
- * const result = client.addScope("profile");
- * void result;
- * ```
  */
   addScope(scope: string): this {
     this.scopes.push(scope);
@@ -165,16 +135,10 @@ export class OAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the setCustomParameters operation for this public SDK type.
+ * Configures or runs the set custom parameters operation.
  *
  * @param params - Provider-specific OAuth parameters.
  * @returns The result produced by `setCustomParameters`, including any requested data or handle.
- * @example
- * ```ts
- * import { OAuthProvider } from "fusabase/auth";
- * const result = client.setCustomParameters({ prompt: "consent" });
- * void result;
- * ```
  */
   setCustomParameters(params: Record<string, unknown>): this {
     this.customParameters = params;

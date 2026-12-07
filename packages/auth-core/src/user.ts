@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { IDCSAuthHelper, ONPREMAuthHelper } from './helpers/authHelper.js';
 import { argCheck, AuthError, authErrorHandler, ErrorCode, ErrorCodeMessage, typeStrings } from './errors.js';
@@ -47,7 +47,7 @@ import { saveRedirectFlow } from './helpers/appIdentity.js';
  *
  * @example
  * ```ts
- * import { User } from "fusabase/auth";
+ * import { User } from "@fusabase/fusabase-collections/auth";
  * const user: User = {
  *   uid: 'abc123',
  *   displayName: 'John Doe',
@@ -110,7 +110,7 @@ export class User {
    */
   constructor(user: any, authnToken: any = null, accessToken: any, refreshToken: any, auth: any) {
     this.displayName = user.displayName;
-    this.email = user.emails?.[0]?.value; 
+    this.email = user.emails?.[0]?.value;
     this.emailVerified = user.emailVerified;
     this.uid = user.id;
     this.ocid = user.ocid;
@@ -165,15 +165,9 @@ export class User {
   }
 
 /**
- * Executes the toJSON operation for this public SDK type.
+ * Configures or runs the to json operation.
  *
  * @returns The result produced by `toJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { User } from "fusabase/auth";
- * const result = client.toJSON();
- * void result;
- * ```
  */
   toJSON() : any {
     const user = {
@@ -245,16 +239,10 @@ export class User {
   }
 
 /**
- * Executes the getIdToken operation for this public SDK type.
+ * Configures or runs the get id token operation.
  *
  * @param forceRefresh - The forceRefresh accepted by this operation.
  * @returns The result produced by `getIdToken`, including any requested data or handle.
- * @example
- * ```ts
- * import { User } from "fusabase/auth";
- * const result = client.getIdToken(value);
- * void result;
- * ```
  */
   async getIdToken(forceRefresh = false) : Promise<string | null>  {
     if (this.auth.currentUser && this.auth.currentUser != this) {
@@ -313,7 +301,7 @@ export class User {
    */
   async getFUSABASEToken(forceRefresh = false) : Promise<string | null> {
     argCheck(forceRefresh, "Invalid value", true, [typeStrings.BOOL]);
-    
+
     if (forceRefresh || !this.userHelper?.validateAccessToken()) {
       try {
         await this.getIdToken(forceRefresh);
@@ -342,16 +330,10 @@ export class User {
   }
 
 /**
- * Executes the getIdTokenResult operation for this public SDK type.
+ * Configures or runs the get id token result operation.
  *
  * @param forceRefresh - The forceRefresh accepted by this operation.
  * @returns The result produced by `getIdTokenResult`, including any requested data or handle.
- * @example
- * ```ts
- * import { User } from "fusabase/auth";
- * const result = client.getIdTokenResult(value);
- * void result;
- * ```
  */
   async getIdTokenResult(forceRefresh = false) : Promise<IdTokenResult | null>  {
     argCheck(forceRefresh, "Invalid value", true, [typeStrings.BOOL]);
@@ -381,15 +363,9 @@ async updateProfile(userProfile: any) : Promise<void> {
 }
 
 /**
- * Executes the delete operation for this public SDK type.
+ * Configures or runs the delete operation.
  *
  * @returns The result produced by `delete`, including any requested data or handle.
- * @example
- * ```ts
- * import { User } from "fusabase/auth";
- * const result = client.delete();
- * void result;
- * ```
  */
   async delete() : Promise<void> {
     let err = new AuthError(ErrorCodeMessage.NOT_IMPLEMENT, 'Method not implemented!');
@@ -398,15 +374,9 @@ async updateProfile(userProfile: any) : Promise<void> {
   }
 
 /**
- * Executes the reload operation for this public SDK type.
+ * Configures or runs the reload operation.
  *
  * @returns The result produced by `reload`, including any requested data or handle.
- * @example
- * ```ts
- * import { User } from "fusabase/auth";
- * const result = client.reload();
- * void result;
- * ```
  */
   async reload() : Promise<void> {
     if (!this.reloadPromise) {
@@ -505,7 +475,7 @@ async updateProfile(userProfile: any) : Promise<void> {
    * @internal
    */
   async linkWithCredential(credential: AuthCredential): Promise<UserCredential> {
-    if (credential instanceof EmailAuthCredential 
+    if (credential instanceof EmailAuthCredential
       && credential.email !== this.email) {
         let error = new AuthError(ErrorCodeMessage.INVALID_ARGS,`Invalid credentials`);
       error.status = 400;
@@ -527,7 +497,7 @@ async updateProfile(userProfile: any) : Promise<void> {
    * @internal
    */
   async linkWithPopup(provider: AuthProvider): Promise<UserCredential> {
-     if (!(provider instanceof GoogleAuthProvider || 
+     if (!(provider instanceof GoogleAuthProvider ||
           provider instanceof FacebookAuthProvider ||
           provider instanceof GithubAuthProvider
     )) {
@@ -683,7 +653,7 @@ function getMfaEnrolledFactors(user: any): MultiFactorInfo[] {
  *
  * @example
  * ```ts
- * import type { UserMetadata } from "fusabase/auth";
+ * import type { UserMetadata } from "@fusabase/fusabase-collections/auth";
  * const metadata: UserMetadata = {
  *   creationTime: '2025-09-28T12:00:00Z',
  *   lastSignInTime: '2025-09-28T14:00:00Z',

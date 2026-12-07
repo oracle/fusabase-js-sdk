@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { Auth } from "../types/auth.js";
 import { User } from "../types/user.js";
@@ -40,6 +40,11 @@ import { authErrorHandler,argCheck,typeStrings, AuthError, ErrorCodeMessage } fr
  * @returns A function that removes the listener.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * const unsubscribe = onAuthStateChanged(auth, user => console.log(user?.uid));
  * unsubscribe();
  * ```
@@ -79,7 +84,7 @@ export function onAuthStateChanged(
 //  *
 //  * Example:
 //  * ```ts
-//  * import { applyActionCode, getAuth } from 'fusabase/auth';
+//  * import { applyActionCode, getAuth } from '@fusabase/fusabase-collections/auth';
 //  *
 //  * const auth = getAuth();
 //  * await applyActionCode(auth, actionCode);

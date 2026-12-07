@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { Auth } from '../types/auth.js';
 import { ActionCodeSettings } from '../types/action-code.js';
@@ -38,6 +38,11 @@ import { authErrorHandler,argCheck,typeStrings, AuthError, ErrorCodeMessage } fr
  * @returns A promise that resolves when the email has been sent.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * await sendPasswordResetEmail(auth, "person@example.com");
  * ```
  */
@@ -63,6 +68,11 @@ export function sendPasswordResetEmail(
  * @returns A promise resolving with the email address associated with the code.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * const email = await verifyPasswordResetCode(auth, code);
  * ```
  */
@@ -85,7 +95,7 @@ export function verifyPasswordResetCode(
  *
  * Example:
  * ```ts
- * import { confirmPasswordReset, getAuth } from 'fusabase/auth';
+ * import { confirmPasswordReset, getAuth } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * await confirmPasswordReset(auth, actionCode, newPassword);
@@ -99,6 +109,11 @@ export function verifyPasswordResetCode(
  *          Rejects with an error if the code is invalid or expired.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * await confirmPasswordReset(auth, code, newPassword);
  * ```
  */

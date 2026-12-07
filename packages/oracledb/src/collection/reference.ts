@@ -98,9 +98,9 @@ export class Query<AppModelType = DocumentData, DbModelType extends DocumentData
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { Query } from "fusabase/oracledb";
- * const result = new Query(value);
- * void result;
+ * import { query, where } from "@fusabase/fusabase-collections/oracledb";
+ * const openOrders = query(orders, where("status", "==", "open"));
+ * void openOrders;
  * ```
  */
   constructor(db: any) {
@@ -161,15 +161,16 @@ export class Query<AppModelType = DocumentData, DbModelType extends DocumentData
 
   // Converter logic
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param converter - The converter accepted by this operation.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Query } from "fusabase/oracledb";
- * const result = client.isEqual(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   withConverter<NewAppModelType extends DocumentData, NewDbModelType extends DocumentData = DocumentData>(
@@ -979,7 +980,7 @@ export class Query<AppModelType = DocumentData, DbModelType extends DocumentData
  *
  * @example
  * ```ts
- * import { collection, CollectionReference, addDoc } from 'fusabase/oracledb';
+ * import { collection, CollectionReference, addDoc } from '@fusabase/fusabase-collections/oracledb';
  *
  * const usersCollection: CollectionReference = collection(db, 'users');
  * console.log(usersCollection.id);   // 'users'
@@ -1019,9 +1020,9 @@ export class CollectionReference<
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { CollectionReference } from "fusabase/oracledb";
- * const result = new CollectionReference(value, "example", value);
- * void result;
+ * import { collection } from "@fusabase/fusabase-collections/oracledb";
+ * const orders = collection(oracledb, "orders");
+ * void orders;
  * ```
  */
   constructor(
@@ -1188,9 +1189,9 @@ export class DualityViewColReference<
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { DualityViewColReference } from "fusabase/oracledb";
- * const result = new DualityViewColReference(value, "example");
- * void result;
+ * import { dualityViewCollection } from "@fusabase/fusabase-collections/oracledb";
+ * const orders = dualityViewCollection(oracledb, "orders");
+ * void orders;
  * ```
  */
   constructor(db: any, name: string) {

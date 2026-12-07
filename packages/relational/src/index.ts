@@ -23,11 +23,11 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
-import { initializeApp } from "../../app/src/app.js";
-import { type FusabaseConfig } from "../../app/src/public-types.js";
-import { registerAuth } from "../../auth/src/register.js";
+import { initializeApp } from "./internal/runtime/app/app.js";
+import { type FusabaseConfig } from "./internal/runtime/app/public-types.js";
+import { registerRelationalAuth } from "./internal/auth-registration.js";
 import { registerRelational } from "./register.js";
 import {
   RelationalDb,
@@ -122,12 +122,9 @@ import {
   ReCaptchaEnterpriseProvider,
   ReCaptchaV3Provider,
   TurnstileProvider,
-} from "../../app-trust/src/index.js";
+} from "./internal/runtime/app-trust/index.js";
 
-// RelationalDb always exposes an auth client, so register Auth when this
-// entry point is imported. Consumers should not need a separate
-// `fusabase/auth` import before calling createClient().
-registerAuth();
+registerRelationalAuth();
 registerRelational();
 
 let directClientCount = 0;
@@ -148,6 +145,8 @@ let directClientCount = 0;
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
  * const client = createClient("https://example.com/ords/USER1/", {
  *   schema: "user1",
  *   app_name: "TodoApp",

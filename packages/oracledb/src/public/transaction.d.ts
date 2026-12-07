@@ -61,7 +61,7 @@ export declare function runTransaction<T>(
  *
  * @example
  * ```ts
- * import { getOracledb, doc, writeBatch } from "fusabase/oracledb";
+ * import { getOracledb, doc, writeBatch } from "@fusabase/fusabase-collections/oracledb";
  *
  * const db = getOracledb();
  * const batch = writeBatch(db);

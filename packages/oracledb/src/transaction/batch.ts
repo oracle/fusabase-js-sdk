@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { createUniqueName,oracledbErrorHandler,argCheck,typeStrings,Utils} from "../util/utils.js";
 import { DocumentData } from "../types/common.js";
@@ -63,9 +63,8 @@ export class Transaction {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { Transaction } from "fusabase/oracledb";
- * const result = new Transaction("example");
- * void result;
+ * import { runTransaction } from "@fusabase/fusabase-collections/oracledb";
+ * await runTransaction(oracledb, async transaction => transaction.get(orderRef));
  * ```
  */
   constructor(name?: string) {
@@ -81,15 +80,16 @@ export class Transaction {
   }
 
 /**
- * Executes the get operation for this public SDK type.
+ * Configures or runs the get operation.
  *
  * @param docRef - The document reference to read or modify.
  * @returns The result produced by `get`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Transaction } from "fusabase/oracledb";
- * const result = get(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   async get<AppModelType, DbModelType extends DocumentData>(docRef: DocumentReference<AppModelType, DbModelType>): Promise<DocumentSnapshot<AppModelType, DbModelType>> {
@@ -120,15 +120,16 @@ export class Transaction {
   }
 
 /**
- * Executes the delete operation for this public SDK type.
+ * Configures or runs the delete operation.
  *
  * @param docRef - The document reference to read or modify.
  * @returns The result produced by `delete`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Transaction } from "fusabase/oracledb";
- * const result = delete(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   delete<AppModelType, DbModelType extends DocumentData>(
@@ -154,17 +155,18 @@ export class Transaction {
   }
 
 /**
- * Executes the set operation for this public SDK type.
+ * Configures or runs the set operation.
  *
  * @param docRef - The document reference to read or modify.
  * @param data - The document or request data to write.
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `set`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Transaction } from "fusabase/oracledb";
- * const result = set(value, { title: "Example" }, value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   set<AppModelType, DbModelType extends DocumentData>(
@@ -199,16 +201,17 @@ export class Transaction {
   }
 
 /**
- * Executes the update operation for this public SDK type.
+ * Updates the resource.
  *
  * @param docRef - The document reference to read or modify.
  * @param data - The document or request data to write.
  * @returns The result produced by `update`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Transaction } from "fusabase/oracledb";
- * const result = update(value, { title: "Example" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   update<AppModelType, DbModelType extends DocumentData>(docRef:
@@ -391,9 +394,9 @@ export class WriteBatch {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { WriteBatch } from "fusabase/oracledb";
- * const result = new WriteBatch("example");
- * void result;
+ * import { writeBatch } from "@fusabase/fusabase-collections/oracledb";
+ * const batch = writeBatch(oracledb);
+ * void batch;
  * ```
  */
   constructor(name?: string) {
@@ -402,16 +405,17 @@ export class WriteBatch {
   }
 
 /**
- * Executes the set operation for this public SDK type.
+ * Configures or runs the set operation.
  *
  * @param docRef - The document reference to read or modify.
  * @param data - The document or request data to write.
  * @returns The result produced by `set`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { WriteBatch } from "fusabase/oracledb";
- * const result = set(value, { title: "Example" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   set<T>(docRef: DocumentReference<T> | DualityViewDocReference<T>, data: WithFieldValue<T>): WriteBatch {
@@ -432,16 +436,17 @@ export class WriteBatch {
   }
 
 /**
- * Executes the update operation for this public SDK type.
+ * Updates the resource.
  *
  * @param documentRef - The document reference to read or modify.
  * @param data - The document or request data to write.
  * @returns The result produced by `update`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { WriteBatch } from "fusabase/oracledb";
- * const result = update(value, { title: "Example" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
 update<AppModelType, DbModelType extends DocumentData>(documentRef:
@@ -503,15 +508,16 @@ update<AppModelType, DbModelType extends DocumentData>(
   }
 
 /**
- * Executes the delete operation for this public SDK type.
+ * Configures or runs the delete operation.
  *
  * @param docRef - The document reference to read or modify.
  * @returns The result produced by `delete`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { WriteBatch } from "fusabase/oracledb";
- * const result = delete(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   delete<T>(docRef: DocumentReference<T> | DualityViewDocReference<T>): WriteBatch {
@@ -572,15 +578,9 @@ update<AppModelType, DbModelType extends DocumentData>(
   }
 
 /**
- * Executes the commit operation for this public SDK type.
+ * Commits the pending changes.
  *
  * @returns The result produced by `commit`, including any requested data or handle.
- * @example
- * ```ts
- * import { WriteBatch } from "fusabase/oracledb";
- * const result = client.commit();
- * void result;
- * ```
  */
   async commit(): Promise<void> {
     if (this.#operations.length > 0) {

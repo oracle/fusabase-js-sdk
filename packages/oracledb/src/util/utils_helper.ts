@@ -64,7 +64,7 @@ export function safeDeleteOwn(target: unknown, key: string): boolean {
  *
  * @example
  * ```ts
- * import { LogLevel, setLogLevel } from "fusabase/oracledb";
+ * import { LogLevel, setLogLevel } from "@fusabase/fusabase-collections/oracledb";
  *
  * setLogLevel(LogLevel.DEBUG);
  * ```

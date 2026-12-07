@@ -2,7 +2,7 @@
   "name": "@fusabase/fusabase-relational",
   "version": "26.3.1",
   "type": "module",
-  "description": "Oracle Backend for Firebase relational SDK package",
+  "description": "Oracle Backend with Supabase APIs JavaScript client",
   "main": "./dist/index.js",
   "exports": {
     ".": {
@@ -14,17 +14,14 @@
       "import": "./dist/*"
     }
   },
-  "peerDependencies": {
-    "@fusabase/app": "26.3.1"
-  },
   "dependencies": {
-    "@fusabase/auth-core": "26.3.1",
     "@fusabase/relational": "26.3.1",
     "tslib": "^2.8.1"
   },
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "AGENTS.md"
   ]
 }

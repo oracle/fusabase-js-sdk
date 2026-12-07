@@ -1,9 +1,11 @@
-# @fusabase/auth
+# Fusabase JavaScript SDK
+
+> **Part of Oracle Backend with Firebase APIs.** Most apps install `@fusabase/fusabase-collections` and import from `@fusabase/fusabase-collections/auth`. See the [Oracle Backend with Firebase APIs guide](https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-collections/README.md).
 
 ## Introduction
 
-`@fusabase/auth` provides Firebase-compatible authentication APIs for Oracle
-Backend with Firebase APIs (Fusabase), including email/password, federation,
+`@fusabase/auth` provides the authentication APIs for Oracle Backend with
+Firebase APIs (Fusabase), including email/password, federation,
 redirect and popup flows, account management, persistence, and MFA.
 
 ## Install
@@ -23,7 +25,7 @@ await signInWithEmailAndPassword(auth, 'person@example.com', 'password');
 
 ## Documentation
 
-- [Oracle Backend for Firebase documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
+- [Oracle Backend with Firebase APIs documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
 
 ## Before you begin
 

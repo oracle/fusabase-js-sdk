@@ -116,7 +116,13 @@ function stagePackage(pkg) {
     copyDir(path.join(rootDist, pkg, "src"), distDir);
   }
 
-  walkFiles(distDir, rewriteBuiltImports);
+  const relationalRuntimeDir = path.join(distDir, "internal", "runtime");
+  walkFiles(distDir, filePath => {
+    if (pkg === "relational" && filePath.startsWith(`${relationalRuntimeDir}${path.sep}`)) {
+      return;
+    }
+    rewriteBuiltImports(filePath);
+  });
 }
 
 for (const pkg of packageNames) {

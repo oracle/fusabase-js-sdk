@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { Auth } from "../types/auth.js";
 import { UserCredential } from "../internal/credential.js";
@@ -39,6 +39,11 @@ import { authErrorHandler,argCheck,typeStrings, AuthError, ErrorCodeMessage } fr
  * @returns A promise resolving with a UserCredential on success.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
  * const credential = await createUserWithEmailAndPassword(auth, email, password);
  * ```
  */

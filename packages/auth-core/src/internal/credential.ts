@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { authErrorHandler,argCheck,typeStrings } from '../errors.js';
 import { User } from '../types/user.js';
@@ -43,12 +43,6 @@ export class AuthCredential {
  * @param providerId - The provider identifier.
  * @param signInMethod - The signInMethod accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { AuthCredential } from "fusabase/auth";
- * const result = new AuthCredential("example-provider", value);
- * void result;
- * ```
  */
   constructor(providerId: string, signInMethod: string) {
     this.providerId = providerId;
@@ -56,15 +50,9 @@ export class AuthCredential {
   }
 
 /**
- * Executes the toJSON operation for this public SDK type.
+ * Configures or runs the to json operation.
  *
  * @returns The result produced by `toJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { AuthCredential } from "fusabase/auth";
- * const result = client.toJSON();
- * void result;
- * ```
  */
   toJSON(): { providerId: string; signInMethod: string } {
     return {
@@ -96,12 +84,6 @@ export class EmailAuthCredential extends AuthCredential {
  * @param password - The account password.
  * @param emailLink - The emailLink accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { EmailAuthCredential } from "fusabase/auth";
- * const result = new EmailAuthCredential("example-provider", value, "user@example.com", "correct-horse-battery-staple", "user@example.com");
- * void result;
- * ```
  */
   constructor(
     providerId: string,
@@ -117,31 +99,19 @@ export class EmailAuthCredential extends AuthCredential {
   }
 
 /**
- * Executes the fromJSON operation for this public SDK type.
+ * Configures or runs the from json operation.
  *
  * @param json - The json accepted by this operation.
  * @returns The result produced by `fromJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { EmailAuthCredential } from "fusabase/auth";
- * const result = EmailAuthCredential.fromJSON(value);
- * void result;
- * ```
  */
   static fromJSON(json: { email: string; password?: string; emailLink?: string }): EmailAuthCredential {
     return new EmailAuthCredential("password",'password', json.email);
   }
 
 /**
- * Executes the toJSON operation for this public SDK type.
+ * Configures or runs the to json operation.
  *
  * @returns The result produced by `toJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { EmailAuthCredential } from "fusabase/auth";
- * const result = client.toJSON();
- * void result;
- * ```
  */
   toJSON(): { providerId: string; signInMethod: string; email: string; password?: string; emailLink?: string } {
     return {
@@ -186,15 +156,9 @@ export class SAMLAuthCredential extends AuthCredential {
   idToken = "";   // Will be null always
 
 /**
- * Executes the toJSON operation for this public SDK type.
+ * Configures or runs the to json operation.
  *
  * @returns The result produced by `toJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { SAMLAuthCredential } from "fusabase/auth";
- * const result = client.toJSON();
- * void result;
- * ```
  */
   toJSON(): { providerId: string; signInMethod: string; accessToken: string; idToken: string } {
     return {
@@ -206,19 +170,13 @@ export class SAMLAuthCredential extends AuthCredential {
   }
 
   /**
-  * @property 
+  * @property
   */
 /**
- * Executes the fromJSON operation for this public SDK type.
+ * Configures or runs the from json operation.
  *
  * @param authCredential - The authCredential accepted by this operation.
  * @returns The result produced by `fromJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { SAMLAuthCredential } from "fusabase/auth";
- * const result = SAMLAuthCredential.fromJSON(value);
- * void result;
- * ```
  */
 static fromJSON(authCredential: string): SAMLAuthCredential {
     argCheck(authCredential, "Invalid object", true, [typeStrings.OBJECT]);

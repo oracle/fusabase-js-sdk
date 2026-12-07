@@ -36,16 +36,15 @@ import { MultiFactorUserImpl } from '../internal/multifactor_user.js';
 
 
 /**
- * Executes the getIdToken operation for this public SDK type.
+ * Configures or runs the get id token operation.
  *
  * @param user - The user accepted by this operation.
  * @param forceRefresh - The forceRefresh accepted by this operation.
  * @returns The result produced by `getIdToken`, including any requested data or handle.
  * @example
  * ```ts
- * import { getIdToken } from "fusabase/auth";
- * const result = getIdToken(value, value);
- * void result;
+ * import { getIdToken } from "@fusabase/fusabase-collections/auth";
+ * const idToken = await getIdToken(user, true);
  * ```
  */
 export async function getIdToken(user: User, forceRefresh?: boolean): Promise<string> {
@@ -59,16 +58,15 @@ export async function getIdToken(user: User, forceRefresh?: boolean): Promise<st
 }
 
 /**
- * Executes the getIdTokenResult operation for this public SDK type.
+ * Configures or runs the get id token result operation.
  *
  * @param user - The user accepted by this operation.
  * @param forceRefresh - The forceRefresh accepted by this operation.
  * @returns The result produced by `getIdTokenResult`, including any requested data or handle.
  * @example
  * ```ts
- * import { getIdTokenResult } from "fusabase/auth";
- * const result = getIdTokenResult(value, value);
- * void result;
+ * import { getIdTokenResult } from "@fusabase/fusabase-collections/auth";
+ * const tokenResult = await getIdTokenResult(user, true);
  * ```
  */
 export function getIdTokenResult(user: User, forceRefresh?: boolean): Promise<any> {
@@ -81,15 +79,14 @@ export function getIdTokenResult(user: User, forceRefresh?: boolean): Promise<an
 }
 
 /**
- * Executes the multiFactor operation for this public SDK type.
+ * Configures or runs the multi factor operation.
  *
  * @param user - The user accepted by this operation.
  * @returns The result produced by `multiFactor`, including any requested data or handle.
  * @example
  * ```ts
- * import { multiFactor } from "fusabase/auth";
- * const result = multiFactor(value);
- * void result;
+ * import { multiFactor } from "@fusabase/fusabase-collections/auth";
+ * const enrolledFactors = multiFactor(user).enrolledFactors;
  * ```
  */
 export function multiFactor(user: User): MultiFactorUser {
@@ -102,15 +99,14 @@ export function multiFactor(user: User): MultiFactorUser {
 }
 
 /**
- * Executes the reload operation for this public SDK type.
+ * Configures or runs the reload operation.
  *
  * @param user - The user accepted by this operation.
  * @returns The result produced by `reload`, including any requested data or handle.
  * @example
  * ```ts
- * import { reload } from "fusabase/auth";
- * const result = reload(value);
- * void result;
+ * import { reload } from "@fusabase/fusabase-collections/auth";
+ * await reload(user);
  * ```
  */
 export function reload(user: User): Promise<void> {
@@ -123,16 +119,15 @@ export function reload(user: User): Promise<void> {
 }
 
 /**
- * Executes the sendEmailVerification operation for this public SDK type.
+ * Configures or runs the send email verification operation.
  *
  * @param user - The user accepted by this operation.
  * @param actionCodeSettings - The actionCodeSettings accepted by this operation.
  * @returns The result produced by `sendEmailVerification`, including any requested data or handle.
  * @example
  * ```ts
- * import { sendEmailVerification } from "fusabase/auth";
- * const result = sendEmailVerification(value, value);
- * void result;
+ * import { sendEmailVerification } from "@fusabase/fusabase-collections/auth";
+ * await sendEmailVerification(user, { url: "https://app.example.com/account" });
  * ```
  */
 export function sendEmailVerification(
@@ -149,7 +144,7 @@ export function sendEmailVerification(
 
 
 /**
- * Executes the updatePassword operation for this public SDK type.
+ * Configures or runs the update password operation.
  *
  * @param user - The user accepted by this operation.
  * @param oldPassword - The oldPassword accepted by this operation.
@@ -157,9 +152,8 @@ export function sendEmailVerification(
  * @returns The result produced by `updatePassword`, including any requested data or handle.
  * @example
  * ```ts
- * import { updatePassword } from "fusabase/auth";
- * const result = updatePassword(value, "correct-horse-battery-staple", "correct-horse-battery-staple");
- * void result;
+ * import { updatePassword } from "@fusabase/fusabase-collections/auth";
+ * await updatePassword(user, "old-password", "correct-horse-battery-staple");
  * ```
  */
 export function updatePassword(
@@ -176,16 +170,15 @@ export function updatePassword(
 }
 
 /**
- * Executes the updateProfile operation for this public SDK type.
+ * Configures or runs the update profile operation.
  *
  * @param user - The user accepted by this operation.
  * @param profile - The profile accepted by this operation.
  * @returns The result produced by `updateProfile`, including any requested data or handle.
  * @example
  * ```ts
- * import { updateProfile } from "fusabase/auth";
- * const result = updateProfile(value, value);
- * void result;
+ * import { updateProfile } from "@fusabase/fusabase-collections/auth";
+ * await updateProfile(user, { displayName: "Ada Lovelace" });
  * ```
  */
 export function updateProfile(
@@ -201,16 +194,16 @@ export function updateProfile(
 }
 
 /**
- * Executes the linkWithCredential operation for this public SDK type.
+ * Configures or runs the link with credential operation.
  *
  * @param user - The user accepted by this operation.
  * @param credential - The credential to attach or convert.
  * @returns The result produced by `linkWithCredential`, including any requested data or handle.
  * @example
  * ```ts
- * import { linkWithCredential } from "fusabase/auth";
- * const result = linkWithCredential(value, value);
- * void result;
+ * import { EmailAuthProvider, linkWithCredential } from "@fusabase/fusabase-collections/auth";
+ * const credential = EmailAuthProvider.credential("person@example.com", "correct-horse-battery-staple");
+ * const userCredential = await linkWithCredential(user, credential);
  * ```
  */
 export function linkWithCredential(user: User, credential: AuthCredential): Promise<UserCredential> {
@@ -218,7 +211,7 @@ export function linkWithCredential(user: User, credential: AuthCredential): Prom
 }
 
 /**
- * Executes the linkWithRedirect operation for this public SDK type.
+ * Configures or runs the link with redirect operation.
  *
  * @param user - The user accepted by this operation.
  * @param provider - The authentication provider to use.
@@ -226,9 +219,8 @@ export function linkWithCredential(user: User, credential: AuthCredential): Prom
  * @returns The result produced by `linkWithRedirect`, including any requested data or handle.
  * @example
  * ```ts
- * import { linkWithRedirect } from "fusabase/auth";
- * const result = linkWithRedirect(value, value, value);
- * void result;
+ * import { GoogleAuthProvider, linkWithRedirect } from "@fusabase/fusabase-collections/auth";
+ * await linkWithRedirect(user, new GoogleAuthProvider());
  * ```
  */
 export function linkWithRedirect(user: User, provider: AuthProvider, resolver?: PopupRedirectResolver): Promise<never> {
@@ -236,7 +228,7 @@ export function linkWithRedirect(user: User, provider: AuthProvider, resolver?: 
 }
 
 /**
- * Executes the linkWithPopup operation for this public SDK type.
+ * Configures or runs the link with popup operation.
  *
  * @param user - The user accepted by this operation.
  * @param provider - The authentication provider to use.
@@ -244,9 +236,8 @@ export function linkWithRedirect(user: User, provider: AuthProvider, resolver?: 
  * @returns The result produced by `linkWithPopup`, including any requested data or handle.
  * @example
  * ```ts
- * import { linkWithPopup } from "fusabase/auth";
- * const result = linkWithPopup(value, value, value);
- * void result;
+ * import { GoogleAuthProvider, linkWithPopup } from "@fusabase/fusabase-collections/auth";
+ * const userCredential = await linkWithPopup(user, new GoogleAuthProvider());
  * ```
  */
 export function linkWithPopup(user: User, provider: AuthProvider, resolver?: PopupRedirectResolver): Promise<UserCredential> {
@@ -254,16 +245,15 @@ export function linkWithPopup(user: User, provider: AuthProvider, resolver?: Pop
 }
 
 /**
- * Executes the unlink operation for this public SDK type.
+ * Configures or runs the unlink operation.
  *
  * @param user - The user accepted by this operation.
  * @param providerId - The provider identifier.
  * @returns The result produced by `unlink`, including any requested data or handle.
  * @example
  * ```ts
- * import { unlink } from "fusabase/auth";
- * const result = unlink(value, "example-provider");
- * void result;
+ * import { unlink } from "@fusabase/fusabase-collections/auth";
+ * const updatedUser = await unlink(user, "google.com");
  * ```
  */
 export function unlink(user: User, providerId: string): Promise<User> {

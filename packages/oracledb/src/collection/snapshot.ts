@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { DocumentSnapshot, QueryDocumentSnapshot } from "../document/snapshot.js";
 import { SnapshotMetadata } from "../listener/snapshot.js";
@@ -79,11 +79,12 @@ export class QuerySnapshot<AppModelType = DocumentData, DbModelType extends Docu
  * @param metadata - The metadata accepted by this operation.
  * @param docChanges - The docChanges accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QuerySnapshot } from "fusabase/oracledb";
- * const result = new QuerySnapshot(value, value, { title: "Example" }, value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(
@@ -114,15 +115,16 @@ export class QuerySnapshot<AppModelType = DocumentData, DbModelType extends Docu
   }
 
 /**
- * Executes the forEach operation for this public SDK type.
+ * Configures or runs the for each operation.
  *
  * @param callback - The callback invoked when the operation produces a result.
  * @returns The result produced by `forEach`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QuerySnapshot } from "fusabase/oracledb";
- * const result = client.forEach(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   forEach(callback: (doc: DocumentSnapshot<AppModelType, DbModelType>) => void): void {
@@ -131,15 +133,16 @@ export class QuerySnapshot<AppModelType = DocumentData, DbModelType extends Docu
   }
 
 /**
- * Executes the docChanges operation for this public SDK type.
+ * Configures or runs the doc changes operation.
  *
  * @param options - Optional settings that change this operation.
  * @returns The result produced by `docChanges`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QuerySnapshot } from "fusabase/oracledb";
- * const result = client.docChanges(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   docChanges(options?: any): Array<DocumentChange<AppModelType, DbModelType>> {
@@ -159,15 +162,16 @@ export class QuerySnapshot<AppModelType = DocumentData, DbModelType extends Docu
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param snap - The snap accepted by this operation.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QuerySnapshot } from "fusabase/oracledb";
- * const result = client.isEqual(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   isEqual(snap: QuerySnapshot<AppModelType, DbModelType>): boolean {

@@ -46,11 +46,12 @@ import type { UploadMetadata, FullMetadata } from "./types.js";
  * const result = await uploadBytes(fileRef, await file.arrayBuffer());
  * ```
  *
- * @example Uint8Array upload with metadata
+
+ * @example
  * ```ts
- * const result = await uploadBytes(fileRef, new TextEncoder().encode("hello"), {
- *   contentType: "text/plain"
- * });
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
 export async function uploadBytes(
@@ -85,11 +86,12 @@ export async function uploadBytes(
  * const task = uploadBytesResumable(fileRef, await file.arrayBuffer());
  * ```
  *
- * @example Resumable Uint8Array upload
+
+ * @example
  * ```ts
- * const task = uploadBytesResumable(fileRef, new TextEncoder().encode("hello"), {
- *   contentType: "text/plain"
- * });
+ * import { getStorage, ref } from "@fusabase/fusabase-collections/storage";
+ * const productImage = ref(getStorage(app), "product-images/chair-42.jpg");
+ * void productImage;
  * ```
  */
 export function uploadBytesResumable(

@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 /** Represents a document version. @example `const version = OracledbDocumentVersion.min();` */
 export class OracledbDocumentVersion {
@@ -32,25 +32,27 @@ export class OracledbDocumentVersion {
  *
  * @param value - The value to store or transform.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { OracledbDocumentVersion } from "fusabase/oracledb";
- * const result = new OracledbDocumentVersion({ title: "Example" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(readonly value: string = '') {}
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param other - The value to compare with this value.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { OracledbDocumentVersion } from "fusabase/oracledb";
- * const result = new OracledbDocumentVersion("1").isEqual(new OracledbDocumentVersion("1"));
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   isEqual(other: OracledbDocumentVersion): boolean {
@@ -65,25 +67,27 @@ export class OracledbSnapshotVersion {
  *
  * @param value - The value to store or transform.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { OracledbSnapshotVersion } from "fusabase/oracledb";
- * const result = new OracledbSnapshotVersion({ title: "Example" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(readonly value: string = '') {}
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param other - The value to compare with this value.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { OracledbSnapshotVersion } from "fusabase/oracledb";
- * const result = new OracledbSnapshotVersion("1").isEqual(new OracledbSnapshotVersion("1"));
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   isEqual(other: OracledbSnapshotVersion): boolean {

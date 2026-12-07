@@ -33,7 +33,7 @@
  *
  * @example
  * ```ts
- * import { initializeOracledb } from 'fusabase/oracledb';
+ * import { initializeOracledb } from '@fusabase/fusabase-collections/oracledb';
  *
  * const db = initializeOracledb(app, {
  *   experimentalForceLongPolling: true,

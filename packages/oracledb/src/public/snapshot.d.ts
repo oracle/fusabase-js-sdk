@@ -56,7 +56,7 @@ import { OracledbError } from "../util/utils.js";
  * @returns An `Unsubscribe` function to detach the listener.
  *
  * @example
- * import { collection, query, onSnapshot } from "fusabase/oracledb";
+ * import { collection, query, onSnapshot } from "@fusabase/fusabase-collections/oracledb";
  *
  * const q = query(collection(db, "messages"));
  *
@@ -92,7 +92,7 @@ export declare function onSnapshot<
  * @returns An `Unsubscribe` function to detach the listener.
  *
  * @example
- * import { collection, query, onSnapshot } from "fusabase/oracledb";
+ * import { collection, query, onSnapshot } from "@fusabase/fusabase-collections/oracledb";
  *
  * const q = query(collection(db, "users"));
  *
@@ -129,7 +129,7 @@ export declare function onSnapshot<
  * @returns An `Unsubscribe` function to detach the listener.
  *
  * @example
- * import { collection, query, onSnapshot } from "fusabase/oracledb";
+ * import { collection, query, onSnapshot } from "@fusabase/fusabase-collections/oracledb";
  *
  * const q = query(collection(db, "tasks"));
  *
@@ -163,7 +163,7 @@ export declare function onSnapshot<
  * @returns An `Unsubscribe` function to detach the listener.
  *
  * @example
- * import { collection, query, onSnapshot } from "fusabase/oracledb";
+ * import { collection, query, onSnapshot } from "@fusabase/fusabase-collections/oracledb";
  *
  * const q = query(collection(db, "orders"));
  *

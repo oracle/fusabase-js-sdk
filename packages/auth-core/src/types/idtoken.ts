@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 /**
  * ID token result from getIdTokenResult().
@@ -79,12 +79,6 @@ export interface ParsedToken {
 /**
  * Represents the result of an ID token, containing the token string and metadata.
  *
- * @example
- * ```ts
- * const tokenResult = new IdTokenResult('eyJ...', 'password');
- * console.log(tokenResult.token); // The JWT token string
- * console.log(tokenResult.expirationTime); // Expiration timestamp
- * ```
  */
 /** Decoded identity-token result. @example `const result = await getIdTokenResult(user);` */
 export class IdTokenResult {
@@ -109,12 +103,6 @@ export class IdTokenResult {
  * @param token - The token accepted by this operation.
  * @param provider - The authentication provider to use.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { IdTokenResult } from "fusabase/auth";
- * const result = new IdTokenResult(value, value);
- * void result;
- * ```
  */
   constructor(token: string, provider = 'password') {
 
@@ -167,15 +155,9 @@ export class IdTokenResult {
   }
 
 /**
- * Executes the stringify operation for this public SDK type.
+ * Configures or runs the stringify operation.
  *
  * @returns The result produced by `stringify`, including any requested data or handle.
- * @example
- * ```ts
- * import { IdTokenResult } from "fusabase/auth";
- * const result = client.stringify();
- * void result;
- * ```
  */
   stringify() {
     return JSON.stringify({

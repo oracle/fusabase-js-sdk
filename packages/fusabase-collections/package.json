@@ -2,7 +2,7 @@
   "name": "@fusabase/fusabase-collections",
   "version": "26.3.1",
   "type": "module",
-  "description": "Oracle Backend for Firebase collections SDK package",
+  "description": "Oracle Backend with Firebase APIs JavaScript SDK",
   "main": "./dist/index.js",
   "exports": {
     ".": {
@@ -17,17 +17,17 @@
       "types": "./dist/auth.d.ts",
       "import": "./dist/auth.js"
     },
-    "./db": {
-      "types": "./dist/db.d.ts",
-      "import": "./dist/db.js"
+    "./app-trust": {
+      "types": "./dist/app-trust.d.ts",
+      "import": "./dist/app-trust.js"
+    },
+    "./oracledb": {
+      "types": "./dist/oracledb.d.ts",
+      "import": "./dist/oracledb.js"
     },
     "./storage": {
       "types": "./dist/storage.d.ts",
       "import": "./dist/storage.js"
-    },
-    "./ui": {
-      "types": "./dist/ui.d.ts",
-      "import": "./dist/ui.js"
     },
     "./*": {
       "types": "./dist/*",
@@ -38,15 +38,17 @@
     "@fusabase/app": "26.3.1"
   },
   "dependencies": {
+    "@fusabase/app-trust": "26.3.1",
     "@fusabase/auth": "26.3.1",
     "@fusabase/oracledb": "26.3.1",
     "@fusabase/storage": "26.3.1",
-    "@fusabase/ui": "26.3.1",
     "tslib": "^2.8.1"
   },
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "AGENTS.md",
+    "migrations"
   ]
 }

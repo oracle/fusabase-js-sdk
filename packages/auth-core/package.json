@@ -2,7 +2,7 @@
   "name": "@fusabase/auth-core",
   "version": "26.3.1",
   "type": "module",
-  "description": "Oracle Backend for Firebase shared auth core package",
+  "description": "Oracle Backend with Firebase APIs shared auth core package",
   "main": "./dist/index.js",
   "exports": {
     ".": {
@@ -23,6 +23,7 @@
   "types": "./dist/index.d.ts",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "AGENTS.md"
   ]
 }

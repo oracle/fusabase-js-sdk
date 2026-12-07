@@ -16,17 +16,17 @@
       "types": "./dist/fusabase-collections/src/auth.d.ts",
       "import": "./dist/fusabase-collections/src/auth.js"
     },
-    "./fusabase-collections/db": {
-      "types": "./dist/fusabase-collections/src/db.d.ts",
-      "import": "./dist/fusabase-collections/src/db.js"
+    "./fusabase-collections/app-trust": {
+      "types": "./dist/fusabase-collections/src/app-trust.d.ts",
+      "import": "./dist/fusabase-collections/src/app-trust.js"
+    },
+    "./fusabase-collections/oracledb": {
+      "types": "./dist/fusabase-collections/src/oracledb.d.ts",
+      "import": "./dist/fusabase-collections/src/oracledb.js"
     },
     "./fusabase-collections/storage": {
       "types": "./dist/fusabase-collections/src/storage.d.ts",
       "import": "./dist/fusabase-collections/src/storage.js"
-    },
-    "./fusabase-collections/ui": {
-      "types": "./dist/fusabase-collections/src/ui.d.ts",
-      "import": "./dist/fusabase-collections/src/ui.js"
     },
     "./fusabase-relational": {
       "types": "./dist/fusabase-relational/src/index.d.ts",
@@ -65,9 +65,9 @@
     "./fusabase-collections": "./dist/fusabase-collections/src/index.js",
     "./fusabase-collections/app": "./dist/fusabase-collections/src/app.js",
     "./fusabase-collections/auth": "./dist/fusabase-collections/src/auth.js",
-    "./fusabase-collections/db": "./dist/fusabase-collections/src/db.js",
+    "./fusabase-collections/app-trust": "./dist/fusabase-collections/src/app-trust.js",
+    "./fusabase-collections/oracledb": "./dist/fusabase-collections/src/oracledb.js",
     "./fusabase-collections/storage": "./dist/fusabase-collections/src/storage.js",
-    "./fusabase-collections/ui": "./dist/fusabase-collections/src/ui.js",
     "./fusabase-relational": "./dist/fusabase-relational/src/index.js",
     "./auth": "./dist/auth/src/index.js",
     "./oracledb": "./dist/oracledb/src/index.js",
@@ -88,14 +88,14 @@
       "fusabase-collections/auth": [
         "./dist/fusabase-collections/src/auth.d.ts"
       ],
-      "fusabase-collections/db": [
-        "./dist/fusabase-collections/src/db.d.ts"
+      "fusabase-collections/app-trust": [
+        "./dist/fusabase-collections/src/app-trust.d.ts"
+      ],
+      "fusabase-collections/oracledb": [
+        "./dist/fusabase-collections/src/oracledb.d.ts"
       ],
       "fusabase-collections/storage": [
         "./dist/fusabase-collections/src/storage.d.ts"
-      ],
-      "fusabase-collections/ui": [
-        "./dist/fusabase-collections/src/ui.d.ts"
       ],
       "fusabase-relational": [
         "./dist/fusabase-relational/src/index.d.ts"
@@ -124,7 +124,7 @@
     }
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json && node scripts/copyfiles.js",
+    "build": "node scripts/clean-dist.js && tsc -p tsconfig.json && node scripts/copyfiles.js && node scripts/docs-audit.js",
     "stage:packages": "npm run build && node scripts/stage-packages.js",
     "pack:packages": "npm run stage:packages && node scripts/pack-packages.js",
     "verify:packages": "npm run pack:packages && node scripts/verify-packages.js",
@@ -133,8 +133,11 @@
     "test:relational": "node scripts/run-test-suite.js relational",
     "test:relational:behavior-integration": "node scripts/run-test-suite.js relational-behavior",
     "test:relational:projection-integration": "npm run test:relational",
-    "docs": "typedoc",
-    "postdocs": "node scripts/docs.js",
+    "docs": "npm run docs:complete-fusabase && npm run docs:individual && npm run docs:check",
+    "docs:complete-fusabase": "typedoc --options typedoc.complete-fusabase.json && node scripts/docs.js complete-fusabase",
+    "docs:individual": "node scripts/docs-individual.js",
+    "docs:imports:public": "node scripts/set-jsdoc-imports-public.js",
+    "docs:check": "node scripts/docs-audit.js --rendered",
     "prepublishOnly": "npm run build"
   },
   "files": [

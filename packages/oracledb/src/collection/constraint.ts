@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 import {QueryConstraintType} from '../types/common.js';
 import { VectorSearch } from '../types/vector.js';
 
@@ -48,11 +48,12 @@ export class QueryCompositeFilterConstraint implements QueryCompositeFilterConst
  * @param type - The type accepted by this operation.
  * @param queryCons - The queryCons accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QueryCompositeFilterConstraint } from "fusabase/oracledb";
- * const result = new QueryCompositeFilterConstraint("and");
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(type: 'or' | 'and', ...queryCons: QueryConstraint[]) {
@@ -76,11 +77,12 @@ export class QueryEndAtConstraint extends QueryConstraint implements QueryEndAtC
  * @param type - The type accepted by this operation.
  * @param cons - The cons accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QueryEndAtConstraint } from "fusabase/oracledb";
- * const result = new QueryEndAtConstraint("endAt", ["task-9"]);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(type: 'endBefore' | 'endAt', cons: any) {
@@ -103,11 +105,12 @@ export class QueryFieldFilterConstraint extends QueryConstraint implements Query
  *
  * @param obj - The obj accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QueryFieldFilterConstraint } from "fusabase/oracledb";
- * const result = new QueryFieldFilterConstraint({ fieldPath: "done", opStr: "==", value: false });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(obj: any) {
@@ -130,11 +133,12 @@ export class QueryFieldJoinsConstraint extends QueryConstraint implements QueryF
  *
  * @param obj - The obj accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QueryFieldJoinsConstraint } from "fusabase/oracledb";
- * const result = new QueryFieldJoinsConstraint({ fieldPath: "task_details" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(obj: any) {
@@ -158,11 +162,12 @@ export class QueryLimitConstraint extends QueryConstraint implements QueryLimitC
  * @param type - The type accepted by this operation.
  * @param lim - The lim accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QueryLimitConstraint } from "fusabase/oracledb";
- * const result = new QueryLimitConstraint("limit", 10);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(type: 'limit' | 'limitToLast', lim: any) {
@@ -185,11 +190,12 @@ export class QueryOrderByConstraint extends QueryConstraint implements QueryOrde
  *
  * @param obj - The obj accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QueryOrderByConstraint } from "fusabase/oracledb";
- * const result = new QueryOrderByConstraint({ fieldPath: "createdAt", directionStr: "desc" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(obj: any) {
@@ -214,11 +220,12 @@ export class QueryStartAtConstraint extends QueryConstraint implements QueryStar
  * @param type - The type accepted by this operation.
  * @param cons - The cons accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { QueryStartAtConstraint } from "fusabase/oracledb";
- * const result = new QueryStartAtConstraint("startAt", ["task-1"]);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(type: 'startAt' | 'startAfter', cons: any) {

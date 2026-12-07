@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 /** Represents the canonical key of a document. @example `const key = OracledbDocumentKey.fromPath("tasks/task-1");` */
 export class OracledbDocumentKey {
@@ -37,9 +37,9 @@ export class OracledbDocumentKey {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { OracledbDocumentKey } from "fusabase/oracledb";
- * const result = new OracledbDocumentKey("example");
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(path: string | string[]) {
@@ -51,15 +51,15 @@ export class OracledbDocumentKey {
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param other - The value to compare with this value.
  * @returns The result produced by `isEqual`, including any requested data or handle.
  * @example
  * ```ts
- * import { OracledbDocumentKey } from "fusabase/oracledb";
- * const result = new OracledbDocumentKey("tasks/task-1").isEqual(new OracledbDocumentKey("tasks/task-1"));
- * void result;
+ * import { doc, refEqual } from "@fusabase/fusabase-collections/oracledb";
+ * const sameDocument = refEqual(doc(oracledb, "tasks", "task-42"), doc(oracledb, "tasks", "task-42"));
+ * void sameDocument;
  * ```
  */
   isEqual(other: OracledbDocumentKey): boolean {
@@ -67,15 +67,15 @@ export class OracledbDocumentKey {
   }
 
 /**
- * Executes the fromPath operation for this public SDK type.
+ * Configures or runs the from path operation.
  *
  * @param path - The relative resource path.
  * @returns The result produced by `fromPath`, including any requested data or handle.
  * @example
  * ```ts
- * import { OracledbDocumentKey } from "fusabase/oracledb";
- * const result = OracledbDocumentKey.fromPath("example");
- * void result;
+ * import { OracledbDocumentKey } from "@fusabase/fusabase-collections/oracledb";
+ * const key = OracledbDocumentKey.fromPath("projects/acme/tasks/task-42");
+ * void key;
  * ```
  */
   static fromPath(path: string): OracledbDocumentKey {

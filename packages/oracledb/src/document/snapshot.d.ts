@@ -41,7 +41,7 @@ import { SnapshotOptions } from '../types/snapshot.js';
  *
  * @example
  * ```ts
- * import { doc, getDoc, DocumentSnapshot } from 'fusabase/oracledb';
+ * import { doc, getDoc, DocumentSnapshot } from '@fusabase/fusabase-collections/oracledb';
  *
  * const userDocRef = doc(db, 'users', 'uid123');
  * const snapshot: DocumentSnapshot = await getDoc(userDocRef);

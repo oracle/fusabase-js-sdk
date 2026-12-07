@@ -41,12 +41,6 @@ export class AuthProvider {
  *
  * @param providerId - The provider identifier.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { AuthProvider } from "fusabase/auth";
- * const result = new AuthProvider("example-provider");
- * void result;
- * ```
  */
   constructor(providerId:string) {
     this.providerId = providerId;

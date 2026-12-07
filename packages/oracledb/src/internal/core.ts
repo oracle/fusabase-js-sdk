@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { DBConn, getHostString, getSnapshotToken, getToken, nullCheck } from "../util/utils.js";
 import { App } from "../../../app/src/public-types.js";
@@ -371,11 +371,12 @@ export class Oracledb {
  *
  * @param app - The app instance that owns this service.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Oracledb } from "fusabase/oracledb";
- * const result = new Oracledb(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(app: App) {
@@ -1478,15 +1479,16 @@ export class Oracledb {
   }
 
 /**
- * Executes the setLogLevel operation for this public SDK type.
+ * Configures or runs the set log level operation.
  *
  * @param log - The log accepted by this operation.
  * @returns The result produced by `setLogLevel`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Oracledb } from "fusabase/oracledb";
- * const result = client.setLogLevel(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   setLogLevel(log: LogLevel): void {
@@ -1590,15 +1592,9 @@ export class Oracledb {
   }
 
 /**
- * Executes the toJSON operation for this public SDK type.
+ * Configures or runs the to json operation.
  *
  * @returns The result produced by `toJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { Oracledb } from "fusabase/oracledb";
- * const result = client.toJSON();
- * void result;
- * ```
  */
   toJSON(): any {
     return {

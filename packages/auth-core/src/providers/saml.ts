@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { UserCredential, AuthCredential, SAMLAuthCredential } from '../internal/credential.js';
 import { AuthError, ErrorCode, ErrorCodeMessage } from '../errors.js';
@@ -55,12 +55,6 @@ export class SAMLAuthProvider extends AuthProvider {
  *
  * @param providerId - The provider identifier.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { SAMLAuthProvider } from "fusabase/auth";
- * const result = new SAMLAuthProvider("example-provider");
- * void result;
- * ```
  */
   constructor(providerId: string) {
     // Input Sanitation
@@ -74,23 +68,17 @@ export class SAMLAuthProvider extends AuthProvider {
   }
 
   /**
-  * @property 
+  * @property
   */
   get providerName() {
     return this.providerId;
   }
 
 /**
- * Executes the credential operation for this public SDK type.
+ * Configures or runs the credential operation.
  *
  * @param accessToken - Optional OAuth access token supplied by the provider.
  * @returns The result produced by `credential`, including any requested data or handle.
- * @example
- * ```ts
- * import { SAMLAuthProvider } from "fusabase/auth";
- * const result = SAMLAuthProvider.credential("token");
- * void result;
- * ```
  */
   static credential(accessToken?: string): SAMLAuthCredential {
     if (typeof accessToken !== "string") {
@@ -104,16 +92,10 @@ export class SAMLAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credentialFromError operation for this public SDK type.
+ * Configures or runs the credential from error operation.
  *
  * @param error - The authentication or service error to inspect.
  * @returns The result produced by `credentialFromError`, including any requested data or handle.
- * @example
- * ```ts
- * import { SAMLAuthProvider } from "fusabase/auth";
- * const result = SAMLAuthProvider.credentialFromError(new Error("example"));
- * void result;
- * ```
  */
     static credentialFromError(error: AuthError): AuthCredential | null {
       if (!(error instanceof AuthError)) {
@@ -123,16 +105,10 @@ export class SAMLAuthProvider extends AuthProvider {
     }
 
 /**
- * Executes the credentialFromResult operation for this public SDK type.
+ * Configures or runs the credential from result operation.
  *
  * @param userCredential - The credential result returned by a completed sign-in flow.
  * @returns The result produced by `credentialFromResult`, including any requested data or handle.
- * @example
- * ```ts
- * import { SAMLAuthProvider } from "fusabase/auth";
- * const result = SAMLAuthProvider.credentialFromResult(value);
- * void result;
- * ```
  */
     static credentialFromResult(userCredential: UserCredential): AuthCredential | null {
       if (!(userCredential instanceof UserCredential)) {
@@ -143,16 +119,10 @@ export class SAMLAuthProvider extends AuthProvider {
     }
 
 /**
- * Executes the setCustomParameters operation for this public SDK type.
+ * Configures or runs the set custom parameters operation.
  *
  * @param params - Provider-specific OAuth parameters.
  * @returns The result produced by `setCustomParameters`, including any requested data or handle.
- * @example
- * ```ts
- * import { SAMLAuthProvider } from "fusabase/auth";
- * const result = client.setCustomParameters({ prompt: "consent" });
- * void result;
- * ```
  */
     setCustomParameters(params: Record<string, unknown>): this {
       this.customParameters = params;

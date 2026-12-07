@@ -23,9 +23,9 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
-import type { App } from "../../app/src/public-types.js";
+import type { App } from "./internal/runtime/app/public-types.js";
 import {
   decodeTokenClaims,
   getAuthCore,
@@ -34,7 +34,7 @@ import {
   type AuthCoreProviderCredentialInput,
   type User,
   type UserCredential,
-} from "../../auth-core/src/index.js";
+} from "./internal/runtime/auth-core/index.js";
 
 /** Event name delivered to an account-state listener. */
 export type RelationalAuthEvent =
@@ -81,11 +81,14 @@ export class RelationalAuthError extends Error {
  * @param status - Optional HTTP status; defaults to 0.
  * @param code - The code accepted by this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { RelationalAuthError } from "fusabase/relational";
- * const result = new RelationalAuthError("Account operation failed", 400, "auth_error");
- * void result;
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
+ * const orders = client.from("orders");
+ * void orders;
  * ```
  */
   constructor(message: string, status = 400, code: RelationalAuthErrorCode = "auth_error") {
@@ -164,6 +167,7 @@ export type RelationalAuthCredentials = {
   password: string;
 /** Describes the public `options` value. */
   options?: {
+/** Profile data. Only `full_name` and `name` are persisted; custom metadata is not supported. */
     data?: Record<string, unknown>;
     emailRedirectTo?: string;
   };
@@ -238,7 +242,7 @@ export type RelationalUserAttributes = {
   password?: string;
 /** Describes the public `oldPassword` value. */
   oldPassword?: string;
-/** Describes the public `data` value. */
+/** Profile data. Only `full_name` and `name` are persisted; custom metadata is not supported. */
   data?: Record<string, unknown>;
 };
 
@@ -542,6 +546,9 @@ function toMfaFactor(factor: {
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * const enrollment = await client.auth.mfa.enroll({ factorType: "totp" });
  * ```
  */
@@ -553,12 +560,6 @@ export class MfaClient {
  *
  * @param auth - The Auth instance for this operation.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { MfaClient } from "fusabase/relational";
- * const result = await client.auth.mfa.enroll({ factorType: "totp" });
- * void result;
- * ```
  */
   constructor(private readonly auth: AuthCoreClient) {}
 
@@ -666,20 +667,10 @@ export class MfaClient {
   }
 
 /**
- * Executes the sendSignInSmsChallenge operation for this public SDK type.
+ * Configures or runs the send sign in sms challenge operation.
  *
  * @param params - Provider-specific OAuth parameters.
  * @returns The result produced by `sendSignInSmsChallenge`, including any requested data or handle.
- * @example
- * ```ts
- * import { MfaClient } from "fusabase/relational";
- * const result = await client.auth.mfa.sendSignInSmsChallenge({
- *   factorId: "factor-id",
- *   challengeId: "challenge-id",
- *   mfaSessionToken: "mfa-session-token",
- * });
- * void result;
- * ```
  */
   async sendSignInSmsChallenge(params: MfaSignInChallengeParams): MfaResponse<Record<string, never>> {
     try {
@@ -862,6 +853,9 @@ export class MfaClient {
  *
  * @example
  * ```ts
+ * import { createClient } from "@fusabase/fusabase-relational";
+ *
+ * const client = createClient(config.ords_host, config);
  * const { data, error } = await client.auth.signInWithPassword({
  *   email: "ada@example.com",
  *   password: "strong-password",
@@ -875,22 +869,99 @@ export class RelationalAuthClient {
   readonly mfa: MfaClient;
   private autoRefreshTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly subscriptions = new Set<() => void>();
+  private readonly authStateCallbacks = new Set<(event: RelationalAuthEvent, session: RelationalAuthSession | null) => void>();
+  private readonly pendingStateEvents: Array<RelationalAuthEvent | null> = [];
+  private authStateUnsubscribe: (() => void) | null = null;
+  private idTokenUnsubscribe: (() => void) | null = null;
+  private authStateSourceInitialized = false;
+  private idTokenSourceInitialized = false;
+  private suppressNextIdTokenEvent = 0;
 
 /**
  * Constructs a RelationalAuthClient instance with the supplied configuration.
  *
  * @param app - The app instance that owns this service.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { RelationalAuthClient } from "fusabase/relational";
- * const result = client.auth;
- * void result;
- * ```
  */
   constructor(readonly app: App) {
     this.auth = getAuthCore(app);
     this.mfa = new MfaClient(this.auth);
+  }
+
+  /**
+   * Records how the next core auth-state notification should be exposed by
+   * this facade.  Core Auth only reports that a user changed; it does not
+   * report whether the change was a sign-in, profile update, or reload.
+   */
+  private expectStateEvent(event: RelationalAuthEvent | null): () => void {
+    // Do not retain an operation from before a listener was registered.
+    if (this.authStateCallbacks.size === 0) return (): void => undefined;
+    this.pendingStateEvents.push(event);
+    let active = true;
+    return (): void => {
+      if (!active) return;
+      active = false;
+      const index = this.pendingStateEvents.indexOf(event);
+      if (index >= 0) this.pendingStateEvents.splice(index, 1);
+    };
+  }
+
+  private async notifyAuthState(event: RelationalAuthEvent, user = this.auth.currentUser): Promise<void> {
+    const session = await toRelationalSession(user);
+    for (const callback of this.authStateCallbacks) {
+      callback(event, session);
+    }
+  }
+
+  private async notifyInitialSession(callback: (event: RelationalAuthEvent, session: RelationalAuthSession | null) => void): Promise<void> {
+    const session = await toRelationalSession(this.auth.currentUser);
+    if (this.authStateCallbacks.has(callback)) callback("INITIAL_SESSION", session);
+  }
+
+  private startAuthStateSources(): void {
+    if (this.authStateUnsubscribe) return;
+
+    this.authStateSourceInitialized = false;
+    this.idTokenSourceInitialized = false;
+    this.authStateUnsubscribe = this.auth.onAuthStateChanged(user => {
+      // The core invokes a listener immediately with its current user. Each
+      // public subscription receives INITIAL_SESSION itself instead.
+      if (!this.authStateSourceInitialized) {
+        this.authStateSourceInitialized = true;
+        return;
+      }
+
+      // updateCurrentUser emits StateChange followed by IdTokenChange. The
+      // state event already describes that transition, so it must not also be
+      // exposed as TOKEN_REFRESHED.
+      this.suppressNextIdTokenEvent += 1;
+      const expected = this.pendingStateEvents.shift();
+      const event = expected === undefined ? (user ? "SIGNED_IN" : "SIGNED_OUT") : expected;
+      if (event) void this.notifyAuthState(event, user);
+    });
+    this.idTokenUnsubscribe = this.auth.onIdTokenChanged(user => {
+      // As with onAuthStateChanged, the core calls a new listener immediately.
+      // INITIAL_SESSION is the only event that must represent that snapshot.
+      if (!this.idTokenSourceInitialized) {
+        this.idTokenSourceInitialized = true;
+        return;
+      }
+      if (this.suppressNextIdTokenEvent > 0) {
+        this.suppressNextIdTokenEvent -= 1;
+        return;
+      }
+      void this.notifyAuthState("TOKEN_REFRESHED", user);
+    });
+  }
+
+  private stopAuthStateSources(): void {
+    this.authStateUnsubscribe?.();
+    this.idTokenUnsubscribe?.();
+    this.authStateUnsubscribe = null;
+    this.idTokenUnsubscribe = null;
+    this.authStateSourceInitialized = false;
+    this.idTokenSourceInitialized = false;
+    this.suppressNextIdTokenEvent = 0;
   }
 
   private clearAutoRefreshTimer(): void {
@@ -930,7 +1001,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the dispose operation for this public SDK type.
+ * Configures or runs the dispose operation.
  *
  * @returns The result produced by `dispose`, including any requested data or handle.
  */
@@ -943,7 +1014,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the startAutoRefresh operation for this public SDK type.
+ * Configures or runs the start auto refresh operation.
  *
  * @returns The result produced by `startAutoRefresh`, including any requested data or handle.
  */
@@ -954,7 +1025,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the stopAutoRefresh operation for this public SDK type.
+ * Configures or runs the stop auto refresh operation.
  *
  * @returns The result produced by `stopAutoRefresh`, including any requested data or handle.
  */
@@ -965,27 +1036,38 @@ export class RelationalAuthClient {
   /**
    * Creates an account with an email address and password.
    * @param credentials - `{ email: string, password: string, options?: object }`.
-   * `options.data` accepts profile key/value pairs such as `full_name`, `name`,
-   * and `avatar_url`; `options.emailRedirectTo` is an optional URL string.
+   * `options.data` supports only `full_name` or `name`, which are stored as the
+   * account display name. Custom metadata, including `avatar_url`, is not
+   * supported or persisted. `options.emailRedirectTo` is an optional URL string.
    * @returns A response containing the account and session or an error.
    */
   async signUp(credentials: RelationalAuthCredentials): RelationalAuthResponse<{
     user: RelationalAuthUser | null;
     session: RelationalAuthSession | null;
   }> {
+    const cancelSignInEvent = this.expectStateEvent("SIGNED_IN");
     try {
       const credential = await this.auth.signUpWithPassword({
         email: credentials.email,
         password: credentials.password,
       });
       if (credentials.options?.data && Object.keys(credentials.options.data).length > 0) {
-        await this.auth.updateProfile(credential.user, {
-          displayName: String(credentials.options.data.full_name ?? credentials.options.data.name ?? credential.user.displayName ?? ""),
-          photoURL: typeof credentials.options.data.avatar_url === "string" ? credentials.options.data.avatar_url : credential.user.photoURL ?? undefined,
-        });
+        // Creating the account already caused SIGNED_IN. Updating its initial
+        // profile causes a second core StateChange which is not a second sign-in.
+        const cancelProfileEvent = this.expectStateEvent(null);
+        try {
+          await this.auth.updateProfile(credential.user, {
+            displayName: String(credentials.options.data.full_name ?? credentials.options.data.name ?? credential.user.displayName ?? ""),
+            photoURL: typeof credentials.options.data.avatar_url === "string" ? credentials.options.data.avatar_url : credential.user.photoURL ?? undefined,
+          });
+        } catch (error) {
+          cancelProfileEvent();
+          throw error;
+        }
       }
       return emptyResponse(await credentialSession(credential));
     } catch (error) {
+      cancelSignInEvent();
       return errorResponse({ user: null, session: null }, error);
     }
   }
@@ -999,6 +1081,7 @@ export class RelationalAuthClient {
     user: RelationalAuthUser | null;
     session: RelationalAuthSession | null;
   }> {
+    const cancelSignInEvent = this.expectStateEvent("SIGNED_IN");
     try {
       const credential = await this.auth.signInWithPassword({
         email: credentials.email,
@@ -1006,6 +1089,7 @@ export class RelationalAuthClient {
       });
       return emptyResponse(await credentialSession(credential));
     } catch (error) {
+      cancelSignInEvent();
       return errorResponse({ user: null, session: null }, error);
     }
   }
@@ -1051,7 +1135,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the getRedirectResult operation for this public SDK type.
+ * Configures or runs the get redirect result operation.
  *
  * @returns The result produced by `getRedirectResult`, including any requested data or handle.
  */
@@ -1092,7 +1176,13 @@ export class RelationalAuthClient {
         throw unsupported("getUser(jwt) requires a current Fusabase-authenticated user in this SDK facade");
       }
       if (this.auth.currentUser) {
-        await this.auth.reload(this.auth.currentUser);
+        const cancelReloadEvent = this.expectStateEvent(null);
+        try {
+          await this.auth.reload(this.auth.currentUser);
+        } catch (error) {
+          cancelReloadEvent();
+          throw error;
+        }
       }
       return emptyResponse({ user: toRelationalUser(this.auth.currentUser) });
     } catch (error) {
@@ -1101,7 +1191,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the getClaims operation for this public SDK type.
+ * Configures or runs the get claims operation.
  *
  * @param _jwt - The _jwt accepted by this operation.
  * @returns The result produced by `getClaims`, including any requested data or handle.
@@ -1124,9 +1214,10 @@ export class RelationalAuthClient {
 
   /**
    * Updates profile data or, with `oldPassword`, the current password.
-   * @param attributes - `{ data?: { full_name?: string, name?: string,
-   * avatar_url?: string, [key: string]: unknown }, password?: string,
-   * oldPassword?: string }`. Supplying `password` also requires `oldPassword`.
+   * @param attributes - `{ data?: { full_name?: string, name?: string },
+   * password?: string, oldPassword?: string }`. `data` is not custom metadata:
+   * only `full_name` and `name` are supported and persisted as the account
+   * display name. Supplying `password` also requires `oldPassword`.
    * @returns A response containing the updated account or an error.
    */
   async updateUser(attributes: RelationalUserAttributes): RelationalAuthResponse<{ user: RelationalAuthUser | null }> {
@@ -1135,14 +1226,20 @@ export class RelationalAuthClient {
       if (!user) throw new RelationalAuthError("No authenticated user", 401, "invalid_request");
 
       if (attributes.data) {
-        await this.auth.updateProfile(user, {
-          displayName: typeof attributes.data.full_name === "string"
-            ? attributes.data.full_name
-            : typeof attributes.data.name === "string"
-              ? attributes.data.name
-              : user.displayName ?? undefined,
-          photoURL: typeof attributes.data.avatar_url === "string" ? attributes.data.avatar_url : user.photoURL ?? undefined,
-        });
+        const cancelProfileEvent = this.expectStateEvent("USER_UPDATED");
+        try {
+          await this.auth.updateProfile(user, {
+            displayName: typeof attributes.data.full_name === "string"
+              ? attributes.data.full_name
+              : typeof attributes.data.name === "string"
+                ? attributes.data.name
+                : user.displayName ?? undefined,
+            photoURL: typeof attributes.data.avatar_url === "string" ? attributes.data.avatar_url : user.photoURL ?? undefined,
+          });
+        } catch (error) {
+          cancelProfileEvent();
+          throw error;
+        }
       }
 
       if (attributes.password) {
@@ -1157,7 +1254,15 @@ export class RelationalAuthClient {
       // stale user. Password updates do not reload, so reload the current
       // instance only for that case.
       if (attributes.password) {
-        await this.auth.reload(this.auth.currentUser ?? user);
+        // A profile update already emitted USER_UPDATED. The reload after a
+        // password change is an implementation detail, not a second update.
+        const cancelReloadEvent = this.expectStateEvent(attributes.data ? null : "USER_UPDATED");
+        try {
+          await this.auth.reload(this.auth.currentUser ?? user);
+        } catch (error) {
+          cancelReloadEvent();
+          throw error;
+        }
       }
       return emptyResponse({ user: toRelationalUser(this.auth.currentUser) });
     } catch (error) {
@@ -1192,6 +1297,7 @@ export class RelationalAuthClient {
     user: RelationalAuthUser | null;
     session: RelationalAuthSession | null;
   }> {
+    const cancelSignInEvent = this.expectStateEvent("SIGNED_IN");
     try {
       const credential = await this.auth.setSession({
         accessToken: session.access_token,
@@ -1199,6 +1305,7 @@ export class RelationalAuthClient {
       });
       return emptyResponse(await credentialSession(credential));
     } catch (error) {
+      cancelSignInEvent();
       return errorResponse({ user: null, session: null }, error);
     }
   }
@@ -1209,20 +1316,28 @@ export class RelationalAuthClient {
    * @returns A response with an empty data object or an error.
    */
   async signOut(options: { scope?: "global" | "local" | "others" } = {}): RelationalAuthResponse<Record<string, never>> {
+    const cancelSignOutEvent = this.expectStateEvent("SIGNED_OUT");
     try {
       void options;
       await this.auth.signOut();
       return emptyResponse({});
     } catch (error) {
+      cancelSignOutEvent();
       return errorResponse({}, error);
     }
   }
 
 /**
- * Executes the onAuthStateChange operation for this public SDK type.
+ * Subscribes to account lifecycle events.
  *
- * @param callback - The callback invoked when the operation produces a result.
- * @returns The result produced by `onAuthStateChange`, including any requested data or handle.
+ * The callback first receives `INITIAL_SESSION`, then `SIGNED_IN` and
+ * `SIGNED_OUT` for session transitions, `USER_UPDATED` after a successful
+ * profile or password update, `TOKEN_REFRESHED` after a token refresh, and
+ * `PASSWORD_RECOVERY` after a recovery code is verified. Reading the account
+ * with `getUser()` does not emit an event.
+ *
+ * @param callback - The callback invoked for each account lifecycle event.
+ * @returns A subscription that stops these callbacks when unsubscribed.
  */
   onAuthStateChange(callback: (event: RelationalAuthEvent, session: RelationalAuthSession | null) => void): {
     data: {
@@ -1231,22 +1346,15 @@ export class RelationalAuthClient {
       };
     };
   } {
-    let initialized = false;
-
-    const authUnsubscribe = this.auth.onAuthStateChanged(async user => {
-      const session = await toRelationalSession(user);
-      if (!initialized) {
-        initialized = true;
-        callback("INITIAL_SESSION", session);
-        return;
-      }
-      callback(user ? "SIGNED_IN" : "SIGNED_OUT", session);
-    });
+    this.authStateCallbacks.add(callback);
+    this.startAuthStateSources();
+    void this.notifyInitialSession(callback);
     let active = true;
     const unsubscribe = (): void => {
       if (!active) return;
       active = false;
-      authUnsubscribe();
+      this.authStateCallbacks.delete(callback);
+      if (this.authStateCallbacks.size === 0) this.stopAuthStateSources();
       this.subscriptions.delete(unsubscribe);
     };
     this.subscriptions.add(unsubscribe);
@@ -1276,7 +1384,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the verifyOtp operation for this public SDK type.
+ * Configures or runs the verify otp operation.
  *
  * @param params - Provider-specific OAuth parameters.
  * @returns The result produced by `verifyOtp`, including any requested data or handle.
@@ -1290,6 +1398,7 @@ export class RelationalAuthClient {
         throw unsupported(`verifyOtp('${params.type}') is not backed by the current Fusabase auth backend`);
       }
       await this.auth.verifyPasswordResetCode(params.token_hash ?? params.token ?? "");
+      void this.notifyAuthState("PASSWORD_RECOVERY");
       return emptyResponse({ user: toRelationalUser(this.auth.currentUser), session: await toRelationalSession(this.auth.currentUser) });
     } catch (error) {
       return errorResponse({ user: null, session: null }, error);
@@ -1297,7 +1406,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the resend operation for this public SDK type.
+ * Configures or runs the resend operation.
  *
  * @param params - Provider-specific OAuth parameters.
  * @returns The result produced by `resend`, including any requested data or handle.
@@ -1325,7 +1434,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the getUserIdentities operation for this public SDK type.
+ * Configures or runs the get user identities operation.
  *
  * @returns The result produced by `getUserIdentities`, including any requested data or handle.
  */
@@ -1335,7 +1444,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the linkIdentity operation for this public SDK type.
+ * Configures or runs the link identity operation.
  *
  * @param credentials - The credentials accepted by this operation.
  * @returns The result produced by `linkIdentity`, including any requested data or handle.
@@ -1364,7 +1473,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the unlinkIdentity operation for this public SDK type.
+ * Configures or runs the unlink identity operation.
  *
  * @param identity - The identity accepted by this operation.
  * @returns The result produced by `unlinkIdentity`, including any requested data or handle.
@@ -1391,7 +1500,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the signInAnonymously operation for this public SDK type.
+ * Configures or runs the sign in anonymously operation.
  *
  * @returns An unsupported-operation error response. Anonymous sign-in is not
  * supported by the current Fusabase authentication backend.
@@ -1404,7 +1513,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the signInWithOtp operation for this public SDK type.
+ * Configures or runs the sign in with otp operation.
  *
  * @returns An unsupported-operation error response. OTP sign-in is not
  * supported by the current Fusabase authentication backend.
@@ -1417,7 +1526,7 @@ export class RelationalAuthClient {
   }
 
 /**
- * Executes the signInWithSSO operation for this public SDK type.
+ * Configures or runs the sign in with sso operation.
  *
  * @returns An unsupported-operation error response. SSO sign-in is not
  * supported by the current Fusabase authentication backend.

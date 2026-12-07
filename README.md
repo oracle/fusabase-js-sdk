@@ -1,89 +1,92 @@
-<p align="center">
-  <img src="assets/fusabase-color.svg" alt="Fusabase logo" width="180" />
-</p>
+<br />
+<div align="center">
+  <img src="https://raw.githubusercontent.com/oracle/fusabase-js-sdk/main/assets/fusabase-color.svg" alt="Fusabase logo" width="200" />
 
-# Fusabase JavaScript SDK
+  <h1 align="center">Fusabase JavaScript SDK</h1>
 
-Fusabase is a modular JavaScript SDK for Oracle Backend with Firebase APIs. It
-provides Firebase-compatible application initialization, authentication,
-document data, storage, App Trust, and browser UI APIs. The SDK also includes
-Oracle Backend with Supabase APIs (Fusabase), a Supabase-compatible relational
-client for data, authentication, storage, App Trust, and offline data.
+  <p align="center">
+    <b>Oracle Backend with Firebase APIs</b><br />
+    <a href="https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-collections/README.md">Guide</a>
+    ·
+    <a href="https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html">Docs</a>
+    ·
+    <a href="https://livelabs.oracle.com/ords/r/dbpm/livelabs/view-workshop?wid=4404">Free Workshop</a>
+  </p>
 
-Firebase and Supabase are trademarks of their respective owners. Fusabase is an
-Oracle offering and is not affiliated with or endorsed by Firebase or Supabase.
+  <p align="center">
+    <b>Oracle Backend with Supabase APIs</b><br />
+    <a href="https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-relational/README.md">Guide</a>
+    ·
+    <a href="https://docs.oracle.com/en/database/oracle/backend-with-supabase-apis/index.html">Docs</a>
+    ·
+    <a href="https://livelabs.oracle.com/ords/r/dbpm/livelabs/view-workshop?wid=4584">Free Workshop</a>
+  </p>
+</div>
 
-## Install a package
+<div align="center">
 
-Install only the packages your application needs. Scoped packages are the
-recommended modular imports.
+[![@fusabase/fusabase-collections](https://img.shields.io/npm/v/@fusabase/fusabase-collections?label=%40fusabase%2Ffusabase-collections)](https://www.npmjs.com/package/@fusabase/fusabase-collections)
+[![@fusabase/fusabase-relational](https://img.shields.io/npm/v/@fusabase/fusabase-relational?label=%40fusabase%2Ffusabase-relational)](https://www.npmjs.com/package/@fusabase/fusabase-relational)
+[![License](https://img.shields.io/badge/license-UPL--1.0%20%7C%20Apache--2.0-blue)](#license)
 
-### Oracle Backend with Firebase APIs (Fusabase)
+</div>
 
-| Package | Purpose | Install |
+Fusabase lets you build apps on Oracle AI Database through ORDS, with no separate backend to run. This SDK contains **two separate sets of APIs**. Pick the one that matches your project and use only that one.
+
+Oracle Backend with Firebase APIs and Oracle Backend with Supabase APIs follow the Firebase and Supabase designs and API patterns, respectively. Their SDK interfaces are designed to mirror the Firebase and Supabase SDK interfaces, so developers can move across backends with minimal changes. Oracle Backend with Firebase APIs and Oracle Backend with Supabase APIs are both distinct Oracle offerings.
+
+## Choose your APIs
+
+| | **Oracle Backend with Firebase APIs** | **Oracle Backend with Supabase APIs** |
 | --- | --- | --- |
-| `@fusabase/app` | App initialization and lifecycle | `npm install @fusabase/app` |
-| `@fusabase/auth` | Authentication and multi-factor authentication | `npm install @fusabase/auth` |
-| `@fusabase/oracledb` | Collection and document data APIs | `npm install @fusabase/oracledb` |
-| `@fusabase/storage` | Object storage APIs | `npm install @fusabase/storage` |
-| `@fusabase/app-trust` | Browser attestation APIs | `npm install @fusabase/app-trust` |
-| `@fusabase/ui` | Browser authentication UI helpers | `npm install @fusabase/ui` |
-| `@fusabase/fusabase-collections` | Convenience package with Firebase-compatible subpaths | `npm install @fusabase/fusabase-collections` |
+| Works like | The Firebase JS SDK | supabase-js |
+| Your data is stored as | Collections of JSON documents | Relational tables |
+| Start with | `initializeApp()` from `@fusabase/fusabase-collections/app` | `createClient()` from `@fusabase/fusabase-relational` |
+| Code looks like | `getDocs(query(collection(db, 'tasks')))` | `client.from('tasks').select()` |
+| Install | `npm install @fusabase/fusabase-collections` | `npm install @fusabase/fusabase-relational` |
+| **Read this guide** | **[Oracle Backend with Firebase APIs guide](https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-collections/README.md)** | **[Oracle Backend with Supabase APIs guide](https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-relational/README.md)** |
 
-### Oracle Backend with Supabase APIs (Fusabase)
+## Don't mix the two
 
-| Package | Purpose | Install |
-| --- | --- | --- |
-| `@fusabase/fusabase-relational` | Recommended relational client | `npm install @fusabase/fusabase-relational` |
-| `@fusabase/relational` | Relational client compatibility entry point | `npm install @fusabase/relational` |
+Each set has its own auth, storage, and data APIs. An app should use one set only.
 
-The unscoped `fusabase` package provides the full SDK. Use its `fusabase/...`
-subpaths when a single full-SDK dependency is preferred.
+- An app built on **Oracle Backend with Firebase APIs** imports from `@fusabase/fusabase-collections/...`.
+- An app built on **Oracle Backend with Supabase APIs** imports only from `@fusabase/fusabase-relational`, and uses `client.auth`, `client.storage`, and `client.appTrust`.
+- Signing in with `getAuth()` does not sign in a `client` made with `createClient()`, and signing in through `client.auth` does not sign in `getAuth()`. Each keeps its own session.
+- The SDK rejects some combinations at runtime. `initializeApp()` throws on a config with `backend_type: "RELATIONAL"`, `createClient()` throws on `backend_type: "COLLECTION"`, and `getOracledb()` and `getStorage()` throw when called on a relational app.
 
-### Internal shared packages
+## Install
 
-`@fusabase/auth-core` and `@fusabase/logger` are published to support Fusabase
-SDK packages. They are private, internal packages and are **not intended for
-direct application use**. Use the public packages above instead.
+For Oracle Backend with Firebase APIs:
 
-## Documentation
+```bash
+npm install @fusabase/fusabase-collections
+```
 
-- [Oracle Backend for Firebase documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
+For the optional standalone drop-in sign-in UI:
 
-## Live Labs
+```bash
+npm install @fusabase/ui
+```
 
-- [Oracle Backend for Firebase workshop](https://livelabs.oracle.com/ords/r/dbpm/livelabs/view-workshop?wid=4404)
+For Oracle Backend with Supabase APIs:
 
-## Package READMEs
+```bash
+npm install @fusabase/fusabase-relational
+```
 
-### Oracle Backend with Firebase APIs (Fusabase)
+## Trademarks
 
-- [App](./packages/app/README.md)
-- [Authentication](./packages/auth/README.md)
-- [OracleDB](./packages/oracledb/README.md)
-- [Storage](./packages/storage/README.md)
-- [App Trust](./packages/app-trust/README.md)
-- [UI](./packages/ui/README.md)
-- [Collections convenience package](./packages/fusabase-collections/README.md)
+Firebase is a trademark of Google LLC. Use of the Firebase name here is solely to describe the design patterns and SDK interfaces that Oracle Backend with Firebase APIs follows for developer familiarity and ease of migration; it does not imply any affiliation with or endorsement by Google.
 
-### Oracle Backend with Supabase APIs (Fusabase)
-
-- [Relational compatibility package](./packages/relational/README.md)
-- [Relational convenience package](./packages/fusabase-relational/README.md)
-
-### Internal shared packages
-
-- [Authentication core — internal only](./packages/auth-core/README.md)
-- [Logger — internal only](./packages/logger/README.md)
+Supabase is a trademark of Supabase, Inc. Use of the Supabase name here is solely to describe the design patterns and SDK interfaces that Oracle Backend with Supabase APIs follows for developer familiarity and ease of migration; it does not imply any affiliation with or endorsement by Supabase.
 
 ## Contributing and security
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidance and
-[SECURITY.md](./SECURITY.md) for security reporting.
+See [CONTRIBUTING.md](https://github.com/oracle/fusabase-js-sdk/blob/main/CONTRIBUTING.md) for contribution guidance and [SECURITY.md](https://github.com/oracle/fusabase-js-sdk/blob/main/SECURITY.md) for reporting security vulnerabilities. Coding agents should start with [AGENTS.md](https://github.com/oracle/fusabase-js-sdk/blob/main/AGENTS.md).
 
 ## License
 
 Copyright (c) 2015, 2026, Oracle and/or its affiliates.
 
-This software is dual-licensed under the [Universal Permissive License 1.0](https://oss.oracle.com/licenses/upl)
-and the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).
+This software is dual-licensed under the [Universal Permissive License 1.0](https://oss.oracle.com/licenses/upl) and the [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0).

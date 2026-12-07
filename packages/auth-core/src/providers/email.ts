@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { EmailAuthCredential, UserCredential } from '../internal/credential.js';
 import { AuthError } from '../errors.js';
@@ -35,7 +35,7 @@ import { AuthProvider } from './provider.js';
  * @example
  * ```ts
  * // Example usage to generate EmailAuthCredential using email and password
- * const emailCredential = EmailAuthProvider.credential('user@example.com', 'password123');
+ * const emailCredential = EmailAuthProvider.credential('maya.chen@example.test', process.env.DEMO_ACCOUNT_PASSWORD!);
  * ```
  */
 /** Email-and-password authentication provider. @example `const credential = EmailAuthProvider.credential(email, password);` */
@@ -59,10 +59,9 @@ export class EmailAuthProvider extends AuthProvider {
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { EmailAuthProvider } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const credential = EmailAuthProvider.credential("person@example.com", "correct-horse-battery-staple");
  * ```
  */
   constructor() {
@@ -70,7 +69,7 @@ export class EmailAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credential operation for this public SDK type.
+ * Configures or runs the credential operation.
  *
  * @param email - The account email address.
  * @param password - The account password.
@@ -78,10 +77,9 @@ export class EmailAuthProvider extends AuthProvider {
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { EmailAuthProvider } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const credential = EmailAuthProvider.credential("person@example.com", "correct-horse-battery-staple");
  * ```
  */
   static credential(email: string, password: string): EmailAuthCredential {
@@ -91,7 +89,7 @@ export class EmailAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credentialWithLink operation for this public SDK type.
+ * Configures or runs the credential with link operation.
  *
  * @param email - The account email address.
  * @param emailLink - The emailLink accepted by this operation.
@@ -99,10 +97,12 @@ export class EmailAuthProvider extends AuthProvider {
  * @throws Throws an authentication or service error when the operation cannot complete.
  * @example
  * ```ts
- * import { getAuth } from "fusabase/auth";
+ * import { EmailAuthProvider } from "@fusabase/fusabase-collections/auth";
  *
- * const auth = getAuth(app);
- * void auth;
+ * const credential = EmailAuthProvider.credentialWithLink(
+ *   "person@example.com",
+ *   "https://app.example.com/finish-sign-in"
+ * );
  * ```
  */
   static credentialWithLink(email: string, emailLink: string): EmailAuthCredential {
@@ -120,6 +120,11 @@ export class EmailAuthProvider extends AuthProvider {
      *
      * @example
      * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
      * try {
      *   // Attempt some auth operation that might throw an error
      * } catch (error) {
@@ -142,7 +147,7 @@ export class EmailAuthProvider extends AuthProvider {
      *
      * @example
      * ```ts
-     * const userCredential: UserCredential = await signInWithEmailAndPassword('user@example.com', 'password123');
+     * const userCredential: UserCredential = await signInWithEmailAndPassword('maya.chen@example.test', process.env.DEMO_ACCOUNT_PASSWORD!);
      * const emailCredential = EmailAuthProvider.credentialFromResult(userCredential);
      * console.log(emailCredential);
      * ```

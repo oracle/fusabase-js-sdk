@@ -38,7 +38,7 @@ import { ConfirmationResult } from '../types/user.js';
  *
  * @example
  * ```ts
- * import { getAuth, initializeRecaptchaConfig } from 'fusabase/auth';
+ * import { getAuth, initializeRecaptchaConfig } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * await initializeRecaptchaConfig(auth);
@@ -58,7 +58,7 @@ export function initializeRecaptchaConfig(auth: Auth): Promise<void> {
  *
  * @example
  * ```ts
- * import { getAuth, signInWithCustomToken } from 'fusabase/auth';
+ * import { getAuth, signInWithCustomToken } from '@fusabase/fusabase-collections/auth';
  *
  * const auth = getAuth();
  * const userCredential = await signInWithCustomToken(auth, customJwtToken);
@@ -77,16 +77,16 @@ export function signInWithCustomToken(
 }
 
 /**
- * Executes the signInWithCredential operation for this public SDK type.
+ * Configures or runs the sign in with credential operation.
  *
  * @param auth - The Auth instance for this operation.
  * @param credential - The credential to attach or convert.
  * @returns The result produced by `signInWithCredential`, including any requested data or handle.
  * @example
  * ```ts
- * import { signInWithCredential } from "fusabase/auth";
- * const result = signInWithCredential(value, value);
- * void result;
+ * import { EmailAuthProvider, signInWithCredential } from "@fusabase/fusabase-collections/auth";
+ * const credential = EmailAuthProvider.credential("person@example.com", "correct-horse-battery-staple");
+ * const userCredential = await signInWithCredential(auth, credential);
  * ```
  */
 export function signInWithCredential(
@@ -97,7 +97,7 @@ export function signInWithCredential(
 }
 
 /**
- * Executes the signInWithPopup operation for this public SDK type.
+ * Configures or runs the sign in with popup operation.
  *
  * @param auth - The Auth instance for this operation.
  * @param provider - The authentication provider to use.
@@ -105,9 +105,9 @@ export function signInWithCredential(
  * @returns The result produced by `signInWithPopup`, including any requested data or handle.
  * @example
  * ```ts
- * import { signInWithPopup } from "fusabase/auth";
- * const result = signInWithPopup(value, value, value);
- * void result;
+ * import { GoogleAuthProvider, signInWithPopup } from "@fusabase/fusabase-collections/auth";
+ * const provider = new GoogleAuthProvider();
+ * const userCredential = await signInWithPopup(auth, provider);
  * ```
  */
 export function signInWithPopup(
@@ -124,7 +124,7 @@ export function signInWithPopup(
 }
 
 /**
- * Executes the signInWithRedirect operation for this public SDK type.
+ * Configures or runs the sign in with redirect operation.
  *
  * @param auth - The Auth instance for this operation.
  * @param provider - The authentication provider to use.
@@ -132,9 +132,9 @@ export function signInWithPopup(
  * @returns The result produced by `signInWithRedirect`, including any requested data or handle.
  * @example
  * ```ts
- * import { signInWithRedirect } from "fusabase/auth";
- * const result = signInWithRedirect(value, value, value);
- * void result;
+ * import { GoogleAuthProvider, signInWithRedirect } from "@fusabase/fusabase-collections/auth";
+ * const provider = new GoogleAuthProvider();
+ * await signInWithRedirect(auth, provider);
  * ```
  */
 export function signInWithRedirect(
@@ -151,17 +151,21 @@ export function signInWithRedirect(
 }
 
 /**
- * Executes the signInWithEmailAndPassword operation for this public SDK type.
+ * Signs in a user with an email address and password.
+ *
+ * Initialize the default app before running this example. Use the email
+ * and password of a registered test account.
  *
  * @param auth - The Auth instance for this operation.
  * @param email - The account email address.
  * @param password - The account password.
- * @returns The result produced by `signInWithEmailAndPassword`, including any requested data or handle.
- * @example
+ * @returns A promise that resolves with the signed-in user's credential.
+ * @example Sign in with email and password
  * ```ts
- * import { signInWithEmailAndPassword } from "fusabase/auth";
- * const result = signInWithEmailAndPassword(value, "user@example.com", "correct-horse-battery-staple");
- * void result;
+ * import { getAuth, signInWithEmailAndPassword } from '@fusabase/fusabase-collections/auth';
+ *
+ * const auth = getAuth();
+ * const userCredential = await signInWithEmailAndPassword(auth, 'user@example.com', 'password123');
  * ```
  */
 export function signInWithEmailAndPassword(
@@ -182,7 +186,7 @@ export function signInWithEmailAndPassword(
 //  *
 //  * @example
 //  * ```ts
-//  * import { getAuth, signInWithPhoneNumber, RecaptchaVerifier } from 'fusabase/auth';
+//  * import { getAuth, signInWithPhoneNumber, RecaptchaVerifier } from '@fusabase/fusabase-collections/auth';
 //  *
 //  * const auth = getAuth();
 //  * const verifier = new RecaptchaVerifier('recaptcha-container', {}, auth);
@@ -204,7 +208,7 @@ export function signInWithEmailAndPassword(
 //  *
 //  * @example
 //  * ```ts
-//  * import { reauthenticateWithCredential, EmailAuthProvider } from 'fusabase/auth';
+//  * import { reauthenticateWithCredential, EmailAuthProvider } from '@fusabase/fusabase-collections/auth';
 //  *
 //  * const credential = EmailAuthProvider.credential(user.email!, 'password123');
 //  * await reauthenticateWithCredential(user, credential);
@@ -224,7 +228,7 @@ export function signInWithEmailAndPassword(
 //  *
 //  * @example
 //  * ```ts
-//  * import { reauthenticateWithPopup, GoogleAuthProvider } from 'fusabase/auth';
+//  * import { reauthenticateWithPopup, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
 //  *
 //  * const provider = new GoogleAuthProvider();
 //  * await reauthenticateWithPopup(user, provider);
@@ -245,7 +249,7 @@ export function signInWithEmailAndPassword(
 //  *
 //  * @example
 //  * ```ts
-//  * import { reauthenticateWithRedirect, GoogleAuthProvider } from 'fusabase/auth';
+//  * import { reauthenticateWithRedirect, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
 //  *
 //  * const provider = new GoogleAuthProvider();
 //  * await reauthenticateWithRedirect(user, provider);
@@ -266,7 +270,7 @@ export function signInWithEmailAndPassword(
 //  *
 //  * @example
 //  * ```ts
-//  * import { reauthenticateWithPhoneNumber, RecaptchaVerifier } from 'fusabase/auth';
+//  * import { reauthenticateWithPhoneNumber, RecaptchaVerifier } from '@fusabase/fusabase-collections/auth';
 //  *
 //  * const verifier = new RecaptchaVerifier('recaptcha-container', {}, auth);
 //  * const confirmationResult = await reauthenticateWithPhoneNumber(user, '+15555550100', verifier);
@@ -284,16 +288,15 @@ export function signInWithEmailAndPassword(
 
 
 /**
- * Executes the updateCurrentUser operation for this public SDK type.
+ * Configures or runs the update current user operation.
  *
  * @param auth - The Auth instance for this operation.
  * @param user - The user accepted by this operation.
  * @returns The result produced by `updateCurrentUser`, including any requested data or handle.
  * @example
  * ```ts
- * import { updateCurrentUser } from "fusabase/auth";
- * const result = updateCurrentUser(value, value);
- * void result;
+ * import { updateCurrentUser } from "@fusabase/fusabase-collections/auth";
+ * await updateCurrentUser(auth, user);
  * ```
  */
 export async function updateCurrentUser(
@@ -317,15 +320,14 @@ export async function updateCurrentUser(
 }
 
 /**
- * Executes the signOut operation for this public SDK type.
+ * Configures or runs the sign out operation.
  *
  * @param auth - The Auth instance for this operation.
  * @returns The result produced by `signOut`, including any requested data or handle.
  * @example
  * ```ts
- * import { signOut } from "fusabase/auth";
- * const result = signOut(value);
- * void result;
+ * import { signOut } from "@fusabase/fusabase-collections/auth";
+ * await signOut(auth);
  * ```
  */
 export function signOut(auth: Auth): Promise<void> {

@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 import { compareValues } from "../util/utils_helper.js";
 import { argCheck, nullCheck, typeStrings } from "../util/utils.js";
 import { getErrorMessage } from "../errors.js";
@@ -47,11 +47,12 @@ export class FieldValue {
  * @param op - The op accepted by this operation.
  * @param value - The value to store or transform.
  * @returns The result produced by `constructor`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { FieldValue } from "fusabase/oracledb";
- * const result = new FieldValue("custom", { title: "Example" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   constructor(op: string, value: any) {
@@ -60,15 +61,16 @@ export class FieldValue {
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param other - The value to compare with this value.
  * @returns The result produced by `isEqual`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { FieldValue } from "fusabase/oracledb";
- * const result = new FieldValue("custom", ["a"]).isEqual(new FieldValue("custom", ["a"]));
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   isEqual(other: FieldValue): boolean {
@@ -102,15 +104,15 @@ export class FieldValue {
   }
 
 /**
- * Executes the arrayRemove operation for this public SDK type.
+ * Configures or runs the array remove operation.
  *
  * @param elements - One or more array elements to transform.
  * @returns The result produced by `arrayRemove`, including any requested data or handle.
  * @example
  * ```ts
- * import { FieldValue } from "fusabase/oracledb";
- * const result = FieldValue.arrayRemove("example");
- * void result;
+ * import { FieldValue } from "@fusabase/fusabase-collections/oracledb";
+ * const removePriority = FieldValue.arrayRemove("priority");
+ * void removePriority;
  * ```
  */
   static arrayRemove(...elements: any[]): FieldValue {
@@ -119,15 +121,15 @@ export class FieldValue {
   }
 
 /**
- * Executes the arrayUnion operation for this public SDK type.
+ * Configures or runs the array union operation.
  *
  * @param elements - One or more array elements to transform.
  * @returns The result produced by `arrayUnion`, including any requested data or handle.
  * @example
  * ```ts
- * import { FieldValue } from "fusabase/oracledb";
- * const result = FieldValue.arrayUnion("example");
- * void result;
+ * import { FieldValue } from "@fusabase/fusabase-collections/oracledb";
+ * const addPriority = FieldValue.arrayUnion("priority");
+ * void addPriority;
  * ```
  */
   static arrayUnion(...elements: any[]): FieldValue {
@@ -136,30 +138,25 @@ export class FieldValue {
   }
 
 /**
- * Executes the delete operation for this public SDK type.
+ * Configures or runs the delete operation.
  *
  * @returns The result produced by `delete`, including any requested data or handle.
- * @example
- * ```ts
- * import { FieldValue } from "fusabase/oracledb";
- * const result = FieldValue.delete();
- * void result;
- * ```
  */
   static delete(): FieldValue {
     return new FieldValue("FieldValue:delete", null);
   }
 
 /**
- * Executes the increment operation for this public SDK type.
+ * Configures or runs the increment operation.
  *
  * @param value - The value to store or transform.
  * @returns The result produced by `increment`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { FieldValue } from "fusabase/oracledb";
- * const result = FieldValue.increment({ title: "Example" });
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   static increment(value: number): FieldValue {
@@ -168,15 +165,9 @@ export class FieldValue {
   }
 
 /**
- * Executes the serverTimestamp operation for this public SDK type.
+ * Configures or runs the server timestamp operation.
  *
  * @returns The result produced by `serverTimestamp`, including any requested data or handle.
- * @example
- * ```ts
- * import { FieldValue } from "fusabase/oracledb";
- * const result = FieldValue.serverTimestamp();
- * void result;
- * ```
  */
   static serverTimestamp(): FieldValue {
     return new FieldValue("FieldValue:serverTimestamp", "servertimestamp");
@@ -200,12 +191,6 @@ export class Timestamp {
  * @param seconds - Whole seconds since the Unix epoch.
  * @param nanoseconds - Nanoseconds within the current second.
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = new Timestamp(0, 0);
- * void result;
- * ```
  */
   constructor(seconds: number, nanoseconds: number) {
     argCheck(seconds, "Invalid seconds passed", true, [typeStrings.INT]);
@@ -235,31 +220,19 @@ export class Timestamp {
   }
 
 /**
- * Executes the toDate operation for this public SDK type.
+ * Configures or runs the to date operation.
  *
  * @returns The result produced by `toDate`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = new Timestamp(1_700_000_000, 0).toDate();
- * void result;
- * ```
  */
   toDate(): Date {
     return new Date(this.seconds * 1000 + Math.floor(this.nanoseconds / 1e6));
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param other - The value to compare with this value.
  * @returns The result produced by `isEqual`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = new Timestamp(1_700_000_000, 0).isEqual(new Timestamp(1_700_000_000, 0));
- * void result;
- * ```
  */
   isEqual(other: Timestamp): boolean {
     if (!(other instanceof Timestamp)) {
@@ -272,30 +245,18 @@ export class Timestamp {
   }
 
 /**
- * Executes the toMillis operation for this public SDK type.
+ * Configures or runs the to millis operation.
  *
  * @returns The result produced by `toMillis`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = new Timestamp(1_700_000_000, 0).toMillis();
- * void result;
- * ```
  */
   toMillis(): number {
     return this.seconds * 1000 + Math.floor(this.nanoseconds / 1e6);
   }
 
 /**
- * Executes the valueOf operation for this public SDK type.
+ * function valueOf() { [native code] }
  *
  * @returns The result produced by `valueOf`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = new Timestamp(1_700_000_000, 0).valueOf();
- * void result;
- * ```
  */
   valueOf(): string {
     const secondsString = this.seconds.toString().padStart(11, '0');
@@ -304,15 +265,16 @@ export class Timestamp {
   }
 
 /**
- * Executes the fromDate operation for this public SDK type.
+ * Configures or runs the from date operation.
  *
  * @param date - The date accepted by this operation.
  * @returns The result produced by `fromDate`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = Timestamp.fromDate(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   static fromDate(date: Date): Timestamp {
@@ -324,16 +286,10 @@ export class Timestamp {
   }
 
 /**
- * Executes the fromMillis operation for this public SDK type.
+ * Configures or runs the from millis operation.
  *
  * @param milliseconds - Milliseconds since the Unix epoch.
  * @returns The result produced by `fromMillis`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = Timestamp.fromMillis(0);
- * void result;
- * ```
  */
   static fromMillis(milliseconds: number): Timestamp {
     argCheck(milliseconds, "Invalid milliseconds passed", true, [typeStrings.INT]);
@@ -343,15 +299,9 @@ export class Timestamp {
   }
 
 /**
- * Executes the now operation for this public SDK type.
+ * Configures or runs the now operation.
  *
  * @returns The result produced by `now`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = Timestamp.now();
- * void result;
- * ```
  */
   static now(): Timestamp {
     const milliseconds = Date.now();
@@ -361,15 +311,9 @@ export class Timestamp {
   }
 
 /**
- * Executes the toTimestampString operation for this public SDK type.
+ * Configures or runs the to timestamp string operation.
  *
  * @returns The result produced by `toTimestampString`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = new Timestamp(1_700_000_000, 0).toTimestampString();
- * void result;
- * ```
  */
   toTimestampString(): string {
     const date = new Date(this.#seconds * 1000);
@@ -380,15 +324,16 @@ export class Timestamp {
   }
 
 /**
- * Executes the fromTimestampString operation for this public SDK type.
+ * Configures or runs the from timestamp string operation.
  *
  * @param str - The str accepted by this operation.
  * @returns The result produced by `fromTimestampString`, including any requested data or handle.
+
  * @example
  * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = Timestamp.fromTimestampString(value);
- * void result;
+ * import { doc } from "@fusabase/fusabase-collections/oracledb";
+ * const taskRef = doc(oracledb, "tasks", "task-42");
+ * void taskRef;
  * ```
  */
   static fromTimestampString(str: string): Timestamp {
@@ -408,30 +353,18 @@ export class Timestamp {
   }
 
 /**
- * Executes the toString operation for this public SDK type.
+ * function toString() { [native code] }
  *
  * @returns The result produced by `toString`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = new Timestamp(1_700_000_000, 0).toString();
- * void result;
- * ```
  */
   toString(): string {
     return this.toTimestampString();
   }
 
 /**
- * Executes the toJSON operation for this public SDK type.
+ * Configures or runs the to json operation.
  *
  * @returns The result produced by `toJSON`, including any requested data or handle.
- * @example
- * ```ts
- * import { Timestamp } from "fusabase/oracledb";
- * const result = new Timestamp(1_700_000_000, 0).toJSON();
- * void result;
- * ```
  */
   toJSON(): string {
     return this.toString();

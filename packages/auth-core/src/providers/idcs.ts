@@ -57,12 +57,6 @@ export class IDCSAuthProvider extends AuthProvider {
  * Constructs a IDCSAuthProvider instance with the supplied configuration.
  *
  * @returns The result produced by `constructor`, including any requested data or handle.
- * @example
- * ```ts
- * import { IDCSAuthProvider } from "fusabase/auth";
- * const result = new IDCSAuthProvider();
- * void result;
- * ```
  */
   constructor() {
     super(IDCSAuthProvider.PROVIDER_ID);
@@ -93,17 +87,11 @@ export class IDCSAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credential operation for this public SDK type.
+ * Configures or runs the credential operation.
  *
  * @param idToken - Optional identity token supplied by the provider.
  * @param accessToken - Optional OAuth access token supplied by the provider.
  * @returns The result produced by `credential`, including any requested data or handle.
- * @example
- * ```ts
- * import { IDCSAuthProvider } from "fusabase/auth";
- * const result = IDCSAuthProvider.credential("token", "token");
- * void result;
- * ```
  */
   static credential(idToken?: string, accessToken?: string): OAuthCredential {
     if (!accessToken && !idToken) {
@@ -121,16 +109,10 @@ export class IDCSAuthProvider extends AuthProvider {
   }
 
 /**
- * Executes the credentialFromResult operation for this public SDK type.
+ * Configures or runs the credential from result operation.
  *
  * @param userCredential - The credential result returned by a completed sign-in flow.
  * @returns The result produced by `credentialFromResult`, including any requested data or handle.
- * @example
- * ```ts
- * import { IDCSAuthProvider } from "fusabase/auth";
- * const result = IDCSAuthProvider.credentialFromResult(value);
- * void result;
- * ```
  */
     static credentialFromResult(userCredential: UserCredential): OAuthCredential | null {
     if (!(userCredential instanceof UserCredential)) {
@@ -149,6 +131,11 @@ export class IDCSAuthProvider extends AuthProvider {
      *
      * @example
      * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ * import { getAuth } from "@fusabase/fusabase-collections/auth";
+ *
+ * const app = initializeApp(config);
+ * const auth = getAuth(app)
      * try {
      *   // Attempt some auth operation that might throw an error
      * } catch (error) {
@@ -164,19 +151,14 @@ export class IDCSAuthProvider extends AuthProvider {
         return null;
     }
 
-  /**
+/**
      * Adds additional scope to the IDCS OAuth provider.
      * Scopes allow you to request additional user data from IDCS, such as profile or email.
      *
      * @param scope The scope to add to the IDCS OAuth request.
      * @returns The current instance of IDCSAuthProvider for method chaining.
      *
-     * @example
-     * ```ts
-     * const provider = new IDCSAuthProvider();
-     * provider.addScope('email').addScope('profile');
-     * ```
-     */
+ */
     addScope(scope: string): this {
       if (!this.scopes) {
         this.scopes = [];
@@ -185,19 +167,14 @@ export class IDCSAuthProvider extends AuthProvider {
       return this;
     }
 
-    /**
+/**
      * Sets custom parameters for the IDCS OAuth provider.
      * Custom parameters allow you to control the behavior of the IDCS OAuth flow.
      *
      * @param params A record of key-value pairs for the custom parameters.
      * @returns The current instance of IDCSAuthProvider for method chaining.
      *
-     * @example
-     * ```ts
-     * const provider = new IDCSAuthProvider();
-     * provider.setCustomParameters({ prompt: 'select_account' });
-     * ```
-     */
+ */
     setCustomParameters(params: Record<string, unknown>): this {
       this.customParameters = params;
       return this;

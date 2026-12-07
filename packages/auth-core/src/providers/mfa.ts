@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { AuthError, authErrorHandler, ErrorCode, ErrorCodeMessage } from '../errors.js';
 import { MfaService } from '../mfa_service.js';
@@ -37,16 +37,17 @@ export class TotpMultiFactorGenerator {
     static readonly FACTOR_ID: "totp" = "totp";
 
 /**
- * Executes the generateSecret operation for this public SDK type.
+ * Configures or runs the generate secret operation.
  *
  * @param session - The session accepted by this operation.
  * @param displayName - The displayName accepted by this operation.
  * @returns The result produced by `generateSecret`, including any requested data or handle.
  * @example
  * ```ts
- * import { TotpMultiFactorGenerator } from "fusabase/auth";
- * const result = TotpMultiFactorGenerator.generateSecret(value, "example");
- * void result;
+ * import { TotpMultiFactorGenerator } from "@fusabase/fusabase-collections/auth";
+ * const session = await multiFactor(user).getSession();
+ * const secret = await TotpMultiFactorGenerator.generateSecret(session, "Maya's phone");
+ * void secret;
  * ```
  */
     static async generateSecret(
@@ -65,16 +66,16 @@ export class TotpMultiFactorGenerator {
     }
 
 /**
- * Executes the assertionForEnrollment operation for this public SDK type.
+ * Configures or runs the assertion for enrollment operation.
  *
  * @param secret - The secret accepted by this operation.
  * @param verificationCode - The verificationCode accepted by this operation.
  * @returns The result produced by `assertionForEnrollment`, including any requested data or handle.
  * @example
  * ```ts
- * import { TotpMultiFactorGenerator } from "fusabase/auth";
- * const result = TotpMultiFactorGenerator.assertionForEnrollment(value, value);
- * void result;
+ * import { TotpMultiFactorGenerator } from "@fusabase/fusabase-collections/auth";
+ * const assertion = TotpMultiFactorGenerator.assertionForEnrollment(secret, "123456");
+ * void assertion;
  * ```
  */
     static assertionForEnrollment(secret: TotpSecret, verificationCode: string): TotpMultiFactorAssertion {
@@ -82,16 +83,16 @@ export class TotpMultiFactorGenerator {
     }
 
 /**
- * Executes the assertionForSignIn operation for this public SDK type.
+ * Configures or runs the assertion for sign in operation.
  *
  * @param enrollmentId - The enrollmentId accepted by this operation.
  * @param verificationCode - The verificationCode accepted by this operation.
  * @returns The result produced by `assertionForSignIn`, including any requested data or handle.
  * @example
  * ```ts
- * import { TotpMultiFactorGenerator } from "fusabase/auth";
- * const result = TotpMultiFactorGenerator.assertionForSignIn(value, value);
- * void result;
+ * import { TotpMultiFactorGenerator } from "@fusabase/fusabase-collections/auth";
+ * const assertion = TotpMultiFactorGenerator.assertionForSignIn("totp-enrollment-7f3a", "123456");
+ * void assertion;
  * ```
  */
     static assertionForSignIn(enrollmentId: string, verificationCode: string): TotpMultiFactorAssertion {

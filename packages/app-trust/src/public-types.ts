@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import type { App } from '../../app/src/public-types.js';
 
@@ -76,25 +76,29 @@ export interface AppTrust {
 /**
  * Browser provider that obtains an attestation token using reCAPTCHA v3.
  *
+
  * @example
  * ```ts
- * const provider = new ReCaptchaV3Provider("site-key");
+ * const token = await appTrust.getToken();
+ * void token;
  * ```
  */
 export class ReCaptchaV3Provider {
   /** reCAPTCHA v3 site key. */
   readonly siteKey: string;
 
-  /**
+/**
    * Creates a browser attestation provider.
    *
    * @param siteKey - Site key supplied by the attestation provider.
    * @returns A configured provider instance.
-   * @example
-   * ```ts
-   * const provider = new ReCaptchaV3Provider("site-key");
-   * ```
-   */
+
+ * @example
+ * ```ts
+ * const token = await appTrust.getToken();
+ * void token;
+ * ```
+ */
   constructor(siteKey: string) {
     this.siteKey = siteKey;
   }
@@ -145,25 +149,29 @@ export class ReCaptchaV3Provider {
 /**
  * Browser provider that obtains an enterprise attestation token.
  *
+
  * @example
  * ```ts
- * const provider = new ReCaptchaEnterpriseProvider("site-key");
+ * const token = await appTrust.getToken();
+ * void token;
  * ```
  */
 export class ReCaptchaEnterpriseProvider {
   /** reCAPTCHA Enterprise site key. */
   readonly siteKey: string;
 
-  /**
+/**
    * Creates an enterprise attestation provider.
    *
    * @param siteKey - Site key supplied by the attestation provider.
    * @returns A configured provider instance.
-   * @example
-   * ```ts
-   * const provider = new ReCaptchaEnterpriseProvider("site-key");
-   * ```
-   */
+
+ * @example
+ * ```ts
+ * const token = await appTrust.getToken();
+ * void token;
+ * ```
+ */
   constructor(siteKey: string) {
     this.siteKey = siteKey;
   }
@@ -215,9 +223,11 @@ export class ReCaptchaEnterpriseProvider {
 /**
  * Browser provider that obtains an attestation token through Turnstile.
  *
+
  * @example
  * ```ts
- * const provider = new TurnstileProvider("site-key");
+ * const token = await appTrust.getToken();
+ * void token;
  * ```
  */
 export class TurnstileProvider {
@@ -227,16 +237,18 @@ export class TurnstileProvider {
   /** @internal Prevent concurrent/double execution (Turnstile errors like 110200). */
   private _inFlight?: Promise<string>;
 
-  /**
+/**
    * Creates a Turnstile attestation provider.
    *
    * @param siteKey - Site key supplied by the attestation provider.
    * @returns A configured provider instance.
-   * @example
-   * ```ts
-   * const provider = new TurnstileProvider("site-key");
-   * ```
-   */
+
+ * @example
+ * ```ts
+ * const token = await appTrust.getToken();
+ * void token;
+ * ```
+ */
   constructor(siteKey: string) {
     this.siteKey = siteKey;
   }
@@ -373,25 +385,29 @@ export class TurnstileProvider {
 /**
  * Browser provider that obtains an attestation token through hCaptcha.
  *
+
  * @example
  * ```ts
- * const provider = new HCaptchaProvider("site-key");
+ * const token = await appTrust.getToken();
+ * void token;
  * ```
  */
 export class HCaptchaProvider {
   /** hCaptcha site key. */
   readonly siteKey: string;
 
-  /**
+/**
    * Creates an hCaptcha attestation provider.
    *
    * @param siteKey - Site key supplied by the attestation provider.
    * @returns A configured provider instance.
-   * @example
-   * ```ts
-   * const provider = new HCaptchaProvider("site-key");
-   * ```
-   */
+
+ * @example
+ * ```ts
+ * const token = await appTrust.getToken();
+ * void token;
+ * ```
+ */
   constructor(siteKey: string) {
     this.siteKey = siteKey;
   }

@@ -1,8 +1,10 @@
-# @fusabase/storage
+# Fusabase JavaScript SDK
+
+> **Part of Oracle Backend with Firebase APIs.** Most apps install `@fusabase/fusabase-collections` and import from `@fusabase/fusabase-collections/storage`. See the [Oracle Backend with Firebase APIs guide](https://github.com/oracle/fusabase-js-sdk/blob/main/packages/fusabase-collections/README.md).
 
 ## Introduction
 
-`@fusabase/storage` provides Firebase-compatible object storage APIs for Oracle
+`@fusabase/storage` provides the object storage APIs for Oracle
 Backend with Firebase APIs (Fusabase). Use it to upload, download, list, and
 manage objects in configured storage buckets.
 
@@ -23,7 +25,7 @@ await uploadBytes(ref(storage, 'uploads/hello.txt'), file);
 
 ## Documentation
 
-- [Oracle Backend for Firebase documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
+- [Oracle Backend with Firebase APIs documentation](https://docs.oracle.com/en/database/oracle/backend-for-firebase/index.html)
 
 ## Before you begin
 

@@ -72,6 +72,9 @@ export {getApps};
  * @returns A promise that resolves to null when deletion is complete.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ *
+ * const app = initializeApp(config);
  * await deleteApp(app);
  * ```
  */

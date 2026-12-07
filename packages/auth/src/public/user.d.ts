@@ -38,7 +38,7 @@ import { MultiFactorUser } from '../types/multifactor.js';
  *
  * @example
  * ```ts
- * import { getIdToken } from 'fusabase/auth';
+ * import { getIdToken } from '@fusabase/fusabase-collections/auth';
  * const token = await getIdToken(user, true);
  * ```
  */
@@ -49,7 +49,7 @@ export declare function getIdToken(user: User, forceRefresh?: boolean): Promise<
  *
  * @example
  * ```ts
- * import { getIdTokenResult } from 'fusabase/auth';
+ * import { getIdTokenResult } from '@fusabase/fusabase-collections/auth';
  * const tokenResult = await getIdTokenResult(user, true);
  * console.log(tokenResult.claims);
  * ```
@@ -61,7 +61,7 @@ export declare function getIdTokenResult(user: User, forceRefresh?: boolean): Pr
  *
  * @example
  * ```ts
- * import { multiFactor } from 'fusabase/auth';
+ * import { multiFactor } from '@fusabase/fusabase-collections/auth';
  * const mfaUser = multiFactor(user);
  * ```
  */
@@ -72,7 +72,7 @@ export declare function multiFactor(user: User): MultiFactorUser;
  *
  * @example
  * ```ts
- * import { reload } from 'fusabase/auth';
+ * import { reload } from '@fusabase/fusabase-collections/auth';
  * await reload(user);
  * ```
  */
@@ -83,7 +83,7 @@ export declare function reload(user: User): Promise<void>;
  *
  * @example
  * ```ts
- * import { sendEmailVerification } from 'fusabase/auth';
+ * import { sendEmailVerification } from '@fusabase/fusabase-collections/auth';
  * await sendEmailVerification(user, { url: 'https://example.com/finishSignUp' });
  * ```
  */
@@ -98,7 +98,7 @@ export declare function sendEmailVerification(
  *
  * @example
  * ```ts
- * import { updatePassword } from 'fusabase/auth';
+ * import { updatePassword } from '@fusabase/fusabase-collections/auth';
  * await updatePassword(user, 'NewStrongPass123!');
  * ```
  */
@@ -112,7 +112,7 @@ export declare function updatePassword(
  *
  * @example
  * ```ts
- * import { updateProfile } from 'fusabase/auth';
+ * import { updateProfile } from '@fusabase/fusabase-collections/auth';
  * await updateProfile(user, { displayName: 'John Doe', photoURL: 'https://example.com/photo.jpg' });
  * ```
  */
@@ -126,7 +126,7 @@ export declare function updateProfile(
  *
  * @example
  * ```ts
- * import { linkWithCredential } from 'fusabase/auth';
+ * import { linkWithCredential } from '@fusabase/fusabase-collections/auth';
  * // Assume credential is obtained
  * const userCredential = await linkWithCredential(user, credential);
  * ```
@@ -138,7 +138,7 @@ export declare function linkWithCredential(user: User, credential: AuthCredentia
  *
  * @example
  * ```ts
- * import { linkWithPopup, GoogleAuthProvider } from 'fusabase/auth';
+ * import { linkWithPopup, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
  * const provider = new GoogleAuthProvider();
  * const userCredential = await linkWithPopup(user, provider);
  * ```
@@ -150,7 +150,7 @@ export declare function linkWithPopup(user: User, provider: AuthProvider, resolv
  *
  * @example
  * ```ts
- * import { linkWithRedirect, GoogleAuthProvider } from 'fusabase/auth';
+ * import { linkWithRedirect, GoogleAuthProvider } from '@fusabase/fusabase-collections/auth';
  * const provider = new GoogleAuthProvider();
  * await linkWithRedirect(user, provider);
  * ```

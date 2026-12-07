@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 /**
  * Error raised by application-level operations.
@@ -41,18 +41,20 @@ export class FusabaseError extends Error {
 /** Describes the public `code` value. */
   code: string;
 
-  /**
+/**
    * Creates an application-level error.
    *
    * @param code - Stable error-code suffix.
    * @param message - Human-readable explanation of the failure.
    * @param stack - Optional stack trace to preserve.
    * @returns The error instance.
-   * @example
-   * ```ts
-   * throw new FusabaseError("invalid-config", "Configuration is invalid");
-   * ```
-   */
+
+ * @example
+ * ```ts
+ * const app = initializeApp(config);
+ * void app;
+ * ```
+ */
   constructor(code: string, message: string, stack?: string) {
     super(message);
     this.code = 'app/' + code;

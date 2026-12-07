@@ -23,7 +23,7 @@
 // limitations under the License.
 //
 //-----------------------------------------------------------------------------
-// 
+//
 
 import { nullCheck } from "../util/utils.js";
 import { oracledbErrorHandler } from "../util/utils.js";
@@ -55,9 +55,9 @@ export class FieldPath {
  * @returns The result produced by `constructor`, including any requested data or handle.
  * @example
  * ```ts
- * import { FieldPath } from "fusabase/oracledb";
- * const result = new FieldPath("example");
- * void result;
+ * import { FieldPath } from "@fusabase/fusabase-collections/oracledb";
+ * const path = new FieldPath("shippingAddress", "postalCode");
+ * void path;
  * ```
  */
   constructor(...fieldNames: string[]) {
@@ -88,16 +88,10 @@ export class FieldPath {
   }
 
 /**
- * Executes the isEqual operation for this public SDK type.
+ * Configures or runs the is equal operation.
  *
  * @param fp - The fp accepted by this operation.
  * @returns The result produced by `isEqual`, including any requested data or handle.
- * @example
- * ```ts
- * import { FieldPath } from "fusabase/oracledb";
- * const result = new FieldPath("status").isEqual(new FieldPath("status"));
- * void result;
- * ```
  */
   isEqual(fp: FieldPath): boolean {
     if (!(fp instanceof FieldPath)) {
@@ -109,15 +103,9 @@ export class FieldPath {
   }
 
 /**
- * Executes the toString operation for this public SDK type.
+ * function toString() { [native code] }
  *
  * @returns The result produced by `toString`, including any requested data or handle.
- * @example
- * ```ts
- * import { FieldPath } from "fusabase/oracledb";
- * const result = new FieldPath("status", "done").toString();
- * void result;
- * ```
  */
   toString(): string {
     return this.fullPathSec;
@@ -135,15 +123,9 @@ export class FieldPath {
   }
 
 /**
- * Executes the documentId operation for this public SDK type.
+ * Configures or runs the document id operation.
  *
  * @returns The result produced by `documentId`, including any requested data or handle.
- * @example
- * ```ts
- * import { FieldPath } from "fusabase/oracledb";
- * const result = FieldPath.documentId();
- * void result;
- * ```
  */
   static documentId(): FieldPath {
     return new FieldPath("OID");

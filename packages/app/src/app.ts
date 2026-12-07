@@ -155,6 +155,9 @@ export function getApps(): App[] {
  * @throws {FusabaseError} If `app` is not a valid application instance or deletion fails.
  * @example
  * ```ts
+ * import { initializeApp } from "@fusabase/fusabase-collections/app";
+ *
+ * const app = initializeApp(config);
  * await deleteApp(app);
  * ```
  */
