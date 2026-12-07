@@ -1,4 +1,4 @@
-Oracle Backend For Firebase Third-Party License Information
+Oracle Backend with Firebase APIs and Oracle Backend with Supabase APIs Third-Party License Information
 --------------------------------------
 
 This product contains third-party code. Oracle is required to provide the notices for that code.
