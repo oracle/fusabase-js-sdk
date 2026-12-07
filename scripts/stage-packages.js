@@ -123,6 +123,10 @@ function stagePackage(pkg) {
     }
     rewriteBuiltImports(filePath);
   });
+
+  for (const legalFile of ["ATTRIBUTION.txt", "THIRD_PARTY_LICENSES.txt"]) {
+    fs.copyFileSync(path.join(root, legalFile), path.join(packageDir, legalFile));
+  }
 }
 
 for (const pkg of packageNames) {

@@ -26,6 +26,6 @@
   "files": [
     "dist",
     "README.md",
-    "AGENTS.md"
+    "AGENTS.md", "ATTRIBUTION.txt", "THIRD_PARTY_LICENSES.txt"
   ]
 }
